@@ -282,6 +282,26 @@ Todas as configurações foram avaliadas utilizando o mesmo protocolo LOIO, perm
 
 O baseline M2 também foi incluído como referência. A comparação entre o baseline e as configurações da M3, porém, **compara sistemas**: mudam ao mesmo tempo o classificador (limiar → centroides) e os atributos (somente `densidade_bordas` → dois ou mais atributos). Ela indica qual sistema teve melhor desempenho neste conjunto, mas não isola a contribuição de cada mudança. Mesmo a configuração `estrutural`, a mais próxima do baseline, difere dele em dois pontos: acrescenta `desvio_padrao` e troca o limiar pelo classificador por centroides.
 
+---
+
+## 6. Resultados Experimentais da M3
+
+### 6.1 Comparação geral
+
+A avaliação de ablação foi realizada com cinco imagens e trinta amostras, utilizando o protocolo LOIO.
+
+Os resultados obtidos foram:
+
+| Configuração | Acurácia | Precisão | Revocação | F1-Score | Erros | MAE de contagem |
+|---|---:|---:|---:|---:|---:|---:|
+| Baseline M2 | **93,33%** | **100,00%** | 71,43% | **0,8333** | **2** | **0,4** |
+| Estrutural | 86,67% | 66,67% | 85,71% | 0,7500 | 4 | 0,8 |
+| Estrutural + HSV | 83,33% | 60,00% | 85,71% | 0,7059 | 5 | 1,0 |
+| Estrutural + GLCM | 90,00% | 75,00% | **85,71%** | 0,8000 | 3 | 0,6 |
+| M3 completo | 86,67% | 66,67% | 85,71% | 0,7500 | 4 | 0,8 |
+
+A MAE de contagem representa o erro absoluto médio na quantidade de vagas ocupadas previstas por imagem.
+
 ### 6.2 Matrizes de confusão
 
 Considerando a classe ocupada como positiva, os resultados das matrizes de confusão foram:
@@ -345,9 +365,48 @@ Esses resultados mostram que a M3 conseguiu corrigir alguns casos que apresentav
 ### 6.5 Exemplos qualitativos de sucesso e falha
 
 As figuras abaixo foram geradas pelo `pipeline.py` com a baseline congelada (`config/baseline_congelado.json`) e estão versionadas em `data/results/`. Cada painel intermediário mostra, da esquerda para a direita: o recorte da vaga (`roi`), a conversão para cinza, as bordas do Canny, o resultado da morfologia e os componentes conexos válidos. A decisão da baseline usa apenas a etapa `bordas`.
+
+#### Visão geral da imagem `2.png`
+
+![Imagem 2.png classificada pela baseline](../data/results/2_classificada.png)
+
+*Figura 1 — `data/results/2_classificada.png`. Retângulo vermelho: vaga prevista como ocupada; verde: prevista como livre. As vagas `vaga_01` e `vaga_04` foram detectadas corretamente. A `vaga_05`, ocupada por um veículo escuro, aparece como livre: é o falso negativo da baseline.*
+
+#### Falha: veículo escuro sobre asfalto escuro (`2.png`, `vaga_05`)
+
+![Etapas da vaga_05 na imagem 2.png](../data/results/intermediarias/2_vaga_05_etapas.png)
+
+*Figura 2 — `data/results/intermediarias/2_vaga_05_etapas.png`. Densidade de bordas = 0,0226 (limiar 0,076). Classe real: ocupada. Previsão: livre em todas as configurações (baseline e M3).*
+
+A lataria escura tem contraste muito baixo com o pavimento. O Canny só encontra bordas nos faróis e no veículo da fileira seguinte, que aparece na parte inferior do recorte; o contorno do carro praticamente não gera bordas. As características de cor (HSV) e textura (GLCM) da M3 também não separaram esse caso. É a principal limitação do projeto.
+
+#### Caso limítrofe corrigido pela M3 (`1.png`, `vaga_05`)
+
+![Etapas da vaga_05 na imagem 1.png](../data/results/intermediarias/1_vaga_05_etapas.png)
+
+*Figura 3 — `data/results/intermediarias/1_vaga_05_etapas.png`. Densidade de bordas = 0,0824. Classe real: ocupada. Na avaliação direta (limiar 0,076), a baseline acerta. No LOIO, ao retirar a `1.png`, o limiar calculado sobe para 0,0831 e a baseline erra; as quatro configurações da M3 acertam.*
+
+Também é um veículo escuro, mas sobre pavimento claro e iluminado: o contorno do carro gera bordas nítidas. A comparação entre as Figuras 2 e 3 mostra que o fator decisivo para a baseline é o contraste entre veículo e pavimento, e não a cor do veículo em si. O acerto da M3 nesse caso vem de um valor muito próximo do limiar, e não da solução do problema de baixo contraste.
+
+#### Sucesso: vaga livre com interferência na borda (`4.png`, `vaga_01`)
+
+![Etapas da vaga_01 na imagem 4.png](../data/results/intermediarias/4_vaga_01_etapas.png)
+
+*Figura 4 — `data/results/intermediarias/4_vaga_01_etapas.png`. Densidade de bordas = 0,0196; desvio-padrão = 32,02. Classe real: livre. Previsão: livre em todas as configurações.*
+
+O recorte contém uma faixa diagonal clara de demarcação e, na borda direita, parte de um veículo branco estacionado fora das vagas avaliadas. Esses elementos elevam o desvio-padrão dos níveis de cinza, mas geram poucas bordas dentro da ROI, e a densidade de bordas fica bem abaixo do limiar. O caso mostra por que `densidade_bordas` foi preferida a `desvio_padrao` como atributo da baseline.
+
+#### Separação entre as classes
+
+![Dispersão entre desvio-padrão e densidade de bordas](../data/experimentos/dispersao_caracteristicas.png)
+
+*Figura 5 — `data/experimentos/dispersao_caracteristicas.png`, gerada pelo `experimentos.py`. A linha tracejada é o limiar 0,076. O único ponto ocupado abaixo do limiar é a `2.png/vaga_05` (Figura 2). O ponto ocupado mais próximo da linha, logo acima dela, é a `1.png/vaga_05` (Figura 3), o que explica sua instabilidade no LOIO.*
+
 ---
 
 ## 7. Comparação entre M2 e M3
+
+A comparação entre as etapas deve considerar os resultados obtidos pelo mesmo protocolo experimental.
 
 Como explicado na seção 5.5, esta é uma **comparação entre sistemas**: classificador e atributos mudam ao mesmo tempo. A contribuição isolada dos grupos de atributos é medida pela ablação (seção 6), na qual o classificador é mantido fixo. Nela, acrescentar GLCM às características estruturais reduziu os erros de 4 para 3 (um falso positivo a menos), acrescentar HSV aumentou de 4 para 5 (um falso positivo a mais), e usar todas as características resultou nos mesmos 4 erros da configuração estrutural. Em nenhuma configuração o falso negativo do veículo escuro (`2.png/vaga_05`) foi corrigido, de modo que a resposta à pergunta da ablação é negativa para esse caso.
 
@@ -444,6 +503,19 @@ python -m estacionamento.experimentos_m3 --input images/input --annotations anno
 python -m estacionamento.experimentos_ablacao_m3 --input images/input --annotations annotations/vagas.json --labels annotations/rotulos.csv --output data/experimentos/ablacao_m3
 ```
 
+| Resultado apresentado neste relatório | Arquivo gerado | Comando |
+|---|---|---|
+| Baseline M2 (matriz de confusão, métricas, figuras 1 a 4) | `data/results/metricas.txt`, `data/results/*.png` | `pipeline` |
+| Experimentos E1 a E5, LOIO da M2 e Figura 5 | `data/experimentos/resultados_experimentos.md`, `dispersao_caracteristicas.png` | `experimentos` |
+| Avaliação LOIO da M3 | `data/experimentos/m3_execucao/metricas_comparacao.json` | `experimentos_m3` |
+| Ablação (seções 6.1 e 6.2) | `data/experimentos/ablacao_m3/metricas_ablacao.json` | `experimentos_ablacao_m3` |
+
+Os parâmetros de cada execução ficam registrados junto aos resultados (`parametros.json`, `configuracao_m3.json` e `configuracao_ablacao.json`), e os parâmetros da baseline vêm de `config/baseline_congelado.json`.
+
+**Aleatoriedade:** não há etapas aleatórias no pipeline nem nos classificadores. O limiar da baseline é escolhido por busca exaustiva, e o classificador por centroides é determinístico; executar os comandos novamente produz os mesmos resultados. O único gerador aleatório do código (`np.random.default_rng(0)`, em `processamento.py`) apenas sorteia as cores usadas para desenhar os componentes conexos nos painéis, com semente fixa, e não afeta nenhuma métrica.
+
+**Ambiente:** Python 3.10 ou superior e as versões fixadas em `requirements.txt`. Não há dependência de GPU nem de serviços externos.
+
 ---
 
 ## 10. Limitações e Trabalhos Futuros
@@ -509,10 +581,6 @@ A M3 conseguiu aumentar a revocação na identificação de vagas ocupadas, mas 
 
 É importante registrar que o caso que motivou a M3 não foi resolvido. A vaga `vaga_05` da imagem `2.png`, ocupada por um veículo escuro sobre asfalto escuro, continuou classificada como livre em todas as configurações, inclusive na baseline. A vaga ocupada que a M3 passou a identificar foi a `vaga_05` da imagem `1.png`, que é o caso de margem estreita do limiar: sua densidade de bordas (0,0824) fica muito próxima do limiar calculado na rodada LOIO sem essa imagem (0,0831). Assim, o ganho de revocação da M3 veio de um caso limítrofe, e não do problema de baixo contraste entre veículo e pavimento, que permanece como a principal limitação do projeto.
 
-De forma geral, o desenvolvimento das duas etapas permitiu compreender melhor a aplicação de técnicas de PDI na identificação de vagas, desde o pré-processamento das imagens até a extração de características, classificação e avaliação quantitativa.
-
-O projeto também reforçou a importância de utilizar protocolos experimentais adequados, testes automatizados e análise dos erros para avaliar a qualidade de uma solução computacional.
-
 ### 11.1 Atendimento aos objetivos
 
 | Objetivo específico (seção 1.2) | Situação | Evidência |
@@ -535,25 +603,30 @@ O projeto também reforçou a importância de utilizar protocolos experimentais 
 
 ## 12. Contribuições Individuais dos Integrantes
 
-As contribuições abaixo preservam a divisão de atividades documentada na etapa M2. As atividades específicas da M3 devem ser complementadas de acordo com a participação efetiva de cada integrante.
+As contribuições abaixo reúnem as atividades das etapas M2 e M3. Os arquivos citados servem como evidência de cada parte do trabalho, junto com o histórico de commits do repositório.
 
 - **João Matheus de Oliveira Vieira:**
   - Participação na arquitetura do pipeline de PDI.
-  - Desenvolvimento dos módulos de processamento, pipeline e delimitação das vagas.
+  - Desenvolvimento dos módulos de processamento, pipeline e delimitação das vagas (`processamento.py`, `pipeline.py`, `delimitador_vagas.py`).
   - Implementação de operações de Canny, morfologia e componentes conexos.
-  - Participação na validação experimentos da M3.
+  - Na M3: integração das características da M3 ao pipeline de processamento e apoio à implementação e aos testes do classificador e dos experimentos (`classificador_m3.py`, `experimentos_m3.py`).
 
 - **Maria Eduarda de Melo Honorato:**
   - Desenvolvimento do protocolo experimental da M2.
   - Participação nos experimentos comparativos e na análise dos resultados.
   - Rotulagem das amostras e análise dos erros.
-  - Participação na validação dos experimentos e documentação do github da M3.
+  - Na M3: fusão de atributos, com a extração das características de cor (HSV) e textura (GLCM) e sua combinação com os descritores estruturais (`caracteristicas_m3.py`), os testes correspondentes (`test_caracteristicas_m3.py`) e a análise dos resultados da ablação.
 
 - **Scheila Carolini da Silva Ceresa:**
-  - Desenvolvimento e manutenção da interface gráfica do projeto.
+  - Desenvolvimento e manutenção da interface gráfica do projeto (`interface.py`).
   - Organização do repositório e documentação técnica.
-  - Configuração de dependências e apoio à reprodutibilidade.
-  - Participação na implementação, validação e documentação dos experimentos da M3.
+  - Configuração de dependências e apoio à reprodutibilidade (`requirements.txt`, `pytest.ini`).
+  - Na M3: participação na implementação, validação e documentação dos experimentos (`experimentos_ablacao_m3.py`, `test_experimentos_ablacao_m3.py`).
+
+- **Atividades realizadas em conjunto:**
+  - Congelamento da baseline M2 conforme a orientação do professor (`config/baseline_congelado.json`, `tests/test_baseline_congelado.py`, `src/estacionamento/avaliacao.py`).
+  - Revisão de coerência entre código, README e relatórios.
+  - Redação do relatório final e preparação da apresentação.
 
 ---
 
@@ -563,7 +636,8 @@ Conforme preconizado nas normas da disciplina, declara-se com transparência o u
 
 | Ferramenta | Finalidade | Material produzido ou modificado | Procedimento de verificação |
 |---|---|---|---|
-| **Claude Opus 5.5 (Anthropic), via claude.ai** | Revisão da coerência do projeto na M3: comparação entre código, README, relatórios, diagramas e resultados salvos à luz da orientação do professor (congelar o pipeline por descritores e manter uma baseline simples, sem novas funcionalidades de interface). Apoio na refatoração que retirou o cálculo das métricas de avaliação da interface e na revisão das descrições da documentação para torná-las mais completas e coerentes com o código. | Criação de `src/estacionamento/avaliacao.py` (métricas e `metricas.txt` movidos de `interface.py`); ajustes em `interface.py` (parâmetros da baseline exibidos sem edição), `pipeline.py`, `experimentos.py` e `tests/test_baseline_congelado.py` (leitura do limiar em `config/baseline_congelado.json`); revisão de descrições em `README.md`, `docs/relatorio_m3.md`, `docs/relatorio_m2.md`, `docs/PROPOSTA.md`, `config/baseline_congelado.json` e `Diagramas/`. | As alterações foram revisadas pela equipe antes do commit. A suíte foi executada (64 testes aprovados) e o pipeline, os experimentos M2, a avaliação M3 e a ablação foram executados novamente, conferindo que as métricas e os arquivos em `data/` coincidem com os valores apresentados no README e no relatório. |
+| **Gemini** | Discussão de alternativas de PDI, auxílio na estruturação de testes unitários parametrizados e revisão de documentação Markdown. | Arquitetura dos arquivos de teste em `tests/`, formatação de tabelas Markdown e sugestões para a interface Tkinter. | A lógica foi inspecionada, revisada e validada em ambiente local por meio da execução dos 64 testes com `pytest` e dos scripts CLI. |
+| **Claude Opus 5.5 (Anthropic), via claude.ai** | Revisão da coerência do projeto na M3: comparação entre código, README, relatórios, diagramas e resultados salvos à luz da orientação do professor (congelar o pipeline por descritores e manter uma baseline simples, sem novas funcionalidades de interface). Apoio na refatoração que retirou o cálculo das métricas de avaliação da interface, na junção da versão com a baseline congelada com a versão da M3 e na redação e revisão de trechos da documentação. | Criação de `src/estacionamento/avaliacao.py` (métricas e `metricas.txt` movidos de `interface.py`); ajustes em `interface.py` (parâmetros da baseline exibidos sem edição), `pipeline.py`, `experimentos.py` e `tests/test_baseline_congelado.py` (leitura do limiar em `config/baseline_congelado.json`); redação das seções 4.6, 6.5, 9.1, 10.1, 10.2 e 11.1 deste relatório, da pergunta técnica da ablação, da tabela de fórmulas das métricas e das seções "Estágio atual" e "Documentação" do README; revisão de descrições em `README.md`, `docs/relatorio_m2.md`, `docs/PROPOSTA.md`, `config/baseline_congelado.json` e `Diagramas/`. | As alterações foram revisadas pela equipe antes do commit. A suíte foi executada (64 testes aprovados) e o pipeline, os experimentos M2, a avaliação M3 e a ablação foram executados novamente, conferindo que as métricas e os arquivos em `data/` coincidem com os valores apresentados no README e no relatório. |
 
 ---
 
