@@ -15,6 +15,6 @@
         "atributo": "densidade_bordas",
         "regra": "densidade_bordas >= limiar -> ocupada (1)",
         "limiar_m2": 0.076,
-        "calibracao_m3": "o limiar é recalculado apenas no conjunto de ajuste e aplicado sem alteração no conjunto de avaliação"
+        "calibracao_m3": "limiar escolhido nas 30 amostras (aparente); estimativa sem viés por LOIO"
     }
 }
