@@ -3,6 +3,8 @@ from dataclasses import dataclass, field
 import cv2
 import numpy as np
 
+from .caracteristicas_m3 import extrair_caracteristicas_m3
+
 
 @dataclass
 class Parametros:
@@ -127,13 +129,24 @@ def processar_vaga(
 
     area_roi = mascara.size 
 
+    desvio_padrao = float(np.std(cinza))
+    densidade_bordas = float(np.count_nonzero(bordas) / area_roi)
+
     caracteristicas = {
-        "desvio_padrao": float(np.std(cinza)),
-        "densidade_bordas": float(np.count_nonzero(bordas) / area_roi),
+        "desvio_padrao": desvio_padrao,
+        "densidade_bordas": densidade_bordas,
         "area_mascara": float(np.count_nonzero(mascara) / area_roi),
         "maior_componente": float(maior_area / area_roi),
         "num_componentes": float(quantidade),
     }
+
+    caracteristicas.update(
+        extrair_caracteristicas_m3(
+            roi,
+            densidade_bordas,
+            desvio_padrao
+        )
+    )
 
     intermediarias = {
         "roi": roi,
