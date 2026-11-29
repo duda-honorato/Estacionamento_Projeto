@@ -50,8 +50,6 @@ As contribuições abaixo reúnem as atividades das etapas M2 e M3. Os arquivos 
   - Revisão de coerência entre código, README e relatórios.
   - Redação do relatório final e preparação da apresentação.
 
-As contribuições acima reproduzem as responsabilidades registradas para a M2. As implementações da M3 estão descritas tecnicamente nas seções seguintes, sem atribuição individual adicional não documentada.
-
 ---
 
 ## 2. Visão Geral e Contexto de Aplicação
