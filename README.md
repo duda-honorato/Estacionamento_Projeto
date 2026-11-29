@@ -243,7 +243,7 @@ Os demais descritores avaliados foram `area_mascara`, `desvio_padrao`, `maior_co
 
 - **Falso negativo:** na imagem `2.png`, vaga `vaga_05`, um veículo escuro apresentou densidade de bordas de 0,0226, abaixo do limiar 0,076, e foi classificado como livre.
 - **Margem estreita do limiar (LOIO):** a maior densidade entre as vagas livres é 0,0704 e a menor entre as ocupadas detectadas é 0,0824. Ao retirar a imagem `1.png`, o limiar calculado sobe para 0,0831 e a `vaga_05` dessa imagem (0,0824) passa a ser classificada como livre. Esse é o segundo erro do LOIO.
-- **Sombra:** na imagem `4.png`, vaga `vaga_01`, a região vazia apresentava sombra pronunciada. A densidade de bordas permaneceu baixa (0,0196), permitindo a classificação correta como livre.
+- **Interferência na borda da vaga:** na imagem `4.png`, vaga `vaga_01`, a região livre contém uma faixa diagonal de demarcação e, na borda direita, parte de um veículo branco estacionado fora das vagas avaliadas. Esses elementos elevaram o desvio-padrão para 32,02, mas a densidade de bordas permaneceu baixa (0,0196), permitindo a classificação correta como livre.
 
 ---
 
