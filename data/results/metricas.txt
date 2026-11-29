@@ -43,4 +43,4 @@ Tabela 5 - Comparação entre atributos (limiar de maior acurácia)
 | num_componentes  | 4.5000        | 0.833    | 1.000    | 0.286     | 1.000    | 0.444 |
 Obs.: na Tabela 5 o limiar foi ajustado nas mesmas imagens avaliadas,
 então os valores são otimistas (sem divisão calibração/avaliação).
-Para a validação por imagem (LOIO), use o botão 'Rodar experimentos'.
+Para a validação por imagem (LOIO), rode o experimentos.py.
