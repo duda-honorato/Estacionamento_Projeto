@@ -212,6 +212,8 @@ A GLCM (*Gray-Level Co-occurrence Matrix*) é utilizada para representar proprie
 
 A combinação dessas características permite analisar informações que não são representadas diretamente pela quantidade de bordas.
 
+**Mudança em relação ao plano da M2:** o plano da M2 (tarefa T2 do `docs/relatorio_m2.md`) previa textura por GLCM e LBP (*Local Binary Patterns*). Na M3, a textura foi representada somente pela GLCM; o LBP não foi implementado. Com apenas 30 amostras e 7 vagas ocupadas, optou-se por um único descritor de textura para limitar o número de atributos do classificador e manter a ablação interpretável (cada grupo — estrutural, HSV e GLCM — é acrescentado separadamente).
+
 ### 5.3 Classificador baseado em centroides
 
 O módulo `src/estacionamento/classificador_m3.py` implementa o classificador baseado em centroides.
@@ -263,6 +265,10 @@ O módulo `src/estacionamento/experimentos_ablacao_m3.py` foi desenvolvido para 
 
 O experimento de ablação permite verificar o comportamento do classificador quando determinados grupos de atributos são adicionados ou retirados.
 
+**Pergunta técnica da ablação:** *mantendo o mesmo classificador (centroides com normalização por rodada), os mesmos dados e o mesmo protocolo LOIO, acrescentar características de cor (HSV) ou de textura (GLCM) às características estruturais reduz os erros na classificação das vagas, em especial os falsos negativos de veículos escuros?*
+
+Nessa comparação, a única variável que muda entre as configurações é o conjunto de atributos. Por isso, ela é a comparação controlada do projeto: as diferenças entre `estrutural`, `estrutural_hsv`, `estrutural_glcm` e `m3_completo` podem ser atribuídas aos grupos de características acrescentados.
+
 Foram avaliadas quatro configurações:
 
 | Configuração | Características utilizadas |
@@ -274,27 +280,7 @@ Foram avaliadas quatro configurações:
 
 Todas as configurações foram avaliadas utilizando o mesmo protocolo LOIO, permitindo uma comparação entre os resultados.
 
-O baseline M2 também foi incluído como referência.
-
----
-
-## 6. Resultados Experimentais da M3
-
-### 6.1 Comparação geral
-
-A avaliação de ablação foi realizada com cinco imagens e trinta amostras, utilizando o protocolo LOIO.
-
-Os resultados obtidos foram:
-
-| Configuração | Acurácia | Precisão | Revocação | F1-Score | Erros | MAE de contagem |
-|---|---:|---:|---:|---:|---:|---:|
-| Baseline M2 | **93,33%** | **100,00%** | 71,43% | **0,8333** | **2** | **0,4** |
-| Estrutural | 86,67% | 66,67% | 85,71% | 0,7500 | 4 | 0,8 |
-| Estrutural + HSV | 83,33% | 60,00% | 85,71% | 0,7059 | 5 | 1,0 |
-| Estrutural + GLCM | 90,00% | 75,00% | **85,71%** | 0,8000 | 3 | 0,6 |
-| M3 completo | 86,67% | 66,67% | 85,71% | 0,7500 | 4 | 0,8 |
-
-A MAE de contagem representa o erro absoluto médio na quantidade de vagas ocupadas previstas por imagem.
+O baseline M2 também foi incluído como referência. A comparação entre o baseline e as configurações da M3, porém, **compara sistemas**: mudam ao mesmo tempo o classificador (limiar → centroides) e os atributos (somente `densidade_bordas` → dois ou mais atributos). Ela indica qual sistema teve melhor desempenho neste conjunto, mas não isola a contribuição de cada mudança. Mesmo a configuração `estrutural`, a mais próxima do baseline, difere dele em dois pontos: acrescenta `desvio_padrao` e troca o limiar pelo classificador por centroides.
 
 ### 6.2 Matrizes de confusão
 
@@ -314,6 +300,18 @@ Onde:
 - **FP:** vagas livres identificadas incorretamente como ocupadas.
 - **FN:** vagas ocupadas identificadas incorretamente como livres.
 - **VN:** vagas livres corretamente identificadas como livres.
+
+As métricas foram calculadas a partir dessa matriz, somando as previsões das cinco rodadas LOIO (acurácia, precisão, revocação e F1 em `src/estacionamento/experimentos.py`, função `metricas`; MAE em `src/estacionamento/experimentos_ablacao_m3.py`, função `calcular_mae_contagem`):
+
+| Métrica | Fórmula | O que indica |
+|---|---|---|
+| Acurácia | (VP + VN) / (VP + FP + FN + VN) | Fração de vagas classificadas corretamente |
+| Precisão | VP / (VP + FP) | Das vagas previstas como ocupadas, quantas realmente estavam |
+| Revocação | VP / (VP + FN) | Das vagas ocupadas, quantas foram detectadas |
+| F1-Score | 2 · Precisão · Revocação / (Precisão + Revocação) | Equilíbrio entre precisão e revocação |
+| MAE de contagem | média, entre as 5 imagens, de \|ocupadas reais − ocupadas previstas\| | Erro médio na contagem de vagas ocupadas por imagem |
+
+A classe positiva é a vaga ocupada (1).
 
 ### 6.3 Análise dos resultados
 
@@ -351,7 +349,7 @@ As figuras abaixo foram geradas pelo `pipeline.py` com a baseline congelada (`co
 
 ## 7. Comparação entre M2 e M3
 
-A comparação entre as etapas deve considerar os resultados obtidos pelo mesmo protocolo experimental.
+Como explicado na seção 5.5, esta é uma **comparação entre sistemas**: classificador e atributos mudam ao mesmo tempo. A contribuição isolada dos grupos de atributos é medida pela ablação (seção 6), na qual o classificador é mantido fixo. Nela, acrescentar GLCM às características estruturais reduziu os erros de 4 para 3 (um falso positivo a menos), acrescentar HSV aumentou de 4 para 5 (um falso positivo a mais), e usar todas as características resultou nos mesmos 4 erros da configuração estrutural. Em nenhuma configuração o falso negativo do veículo escuro (`2.png/vaga_05`) foi corrigido, de modo que a resposta à pergunta da ablação é negativa para esse caso.
 
 Na M2, a avaliação direta das trinta amostras apresentou 96,7% de acurácia. Entretanto, para comparar M2 e M3 de maneira equivalente, deve-se utilizar o resultado LOIO do baseline M2, que foi de 93,33%.
 
@@ -433,6 +431,19 @@ Resultado registrado:
 
 Esse resultado indica que os testes automatizados existentes foram executados com sucesso no ambiente utilizado durante a validação do projeto.
 
+### 9.1 Como reproduzir os resultados
+
+As instruções completas estão no [`README.md`](../README.md), nas seções **10. Instalação e Preparação do Ambiente** e **11. Instruções de Execução**. Em resumo, a partir da raiz do repositório:
+
+```bash
+pip install -r requirements.txt
+pytest -q
+python -m estacionamento.pipeline --input images/input --annotations annotations/vagas.json --labels annotations/rotulos.csv --output data/results
+python -m estacionamento.experimentos --input images/input --annotations annotations/vagas.json --labels annotations/rotulos.csv --output data/experimentos
+python -m estacionamento.experimentos_m3 --input images/input --annotations annotations/vagas.json --labels annotations/rotulos.csv --output data/experimentos/m3_execucao
+python -m estacionamento.experimentos_ablacao_m3 --input images/input --annotations annotations/vagas.json --labels annotations/rotulos.csv --output data/experimentos/ablacao_m3
+```
+
 ---
 
 ## 10. Limitações e Trabalhos Futuros
@@ -497,6 +508,24 @@ Os experimentos mostraram que a configuração estrutural + GLCM foi a melhor al
 A M3 conseguiu aumentar a revocação na identificação de vagas ocupadas, mas também apresentou mais falsos positivos. Portanto, os resultados indicam que as características adicionais trouxeram informações relevantes, porém sua combinação ainda precisa ser aprimorada.
 
 É importante registrar que o caso que motivou a M3 não foi resolvido. A vaga `vaga_05` da imagem `2.png`, ocupada por um veículo escuro sobre asfalto escuro, continuou classificada como livre em todas as configurações, inclusive na baseline. A vaga ocupada que a M3 passou a identificar foi a `vaga_05` da imagem `1.png`, que é o caso de margem estreita do limiar: sua densidade de bordas (0,0824) fica muito próxima do limiar calculado na rodada LOIO sem essa imagem (0,0831). Assim, o ganho de revocação da M3 veio de um caso limítrofe, e não do problema de baixo contraste entre veículo e pavimento, que permanece como a principal limitação do projeto.
+
+De forma geral, o desenvolvimento das duas etapas permitiu compreender melhor a aplicação de técnicas de PDI na identificação de vagas, desde o pré-processamento das imagens até a extração de características, classificação e avaliação quantitativa.
+
+O projeto também reforçou a importância de utilizar protocolos experimentais adequados, testes automatizados e análise dos erros para avaliar a qualidade de uma solução computacional.
+
+### 11.1 Atendimento aos objetivos
+
+| Objetivo específico (seção 1.2) | Situação | Evidência |
+|---|---|---|
+| Delimitar regiões de interesse correspondentes às vagas | Atendido | `annotations/vagas.json` (6 vagas); `images/output/*_delimitada.png` |
+| Implementar um pipeline de pré-processamento e segmentação | Atendido | `processamento.py` e `pipeline.py`; painéis em `data/results/intermediarias/` |
+| Extrair características de bordas, intensidade, cor e textura | Atendido | 5 descritores da M2 e 9 da M3 (`caracteristicas_m3.py`); `data/results/caracteristicas.csv` |
+| Implementar e comparar métodos de classificação | Atendido | Baseline por limiar e classificador por centroides; ablação nas seções 6.1 e 6.2 |
+| Avaliar por métricas quantitativas e validação cruzada | Atendido, com caráter exploratório | Matriz de confusão, precisão, revocação, F1 e MAE com LOIO; 30 amostras de uma câmera (seção 10.1) |
+| Investigar os erros e as limitações | Atendido | Seções 6.4, 6.5, 10.1 e 10.2 |
+| Manter o código organizado, testável e documentado | Atendido | Módulos em `src/estacionamento/`, 64 testes em `tests/`, README e relatórios |
+
+O objetivo de reduzir os falsos negativos de veículos escuros, que motivou a M3, **não foi atingido**: o caso `2.png/vaga_05` continuou errado em todas as configurações.
 
 De forma geral, o desenvolvimento das duas etapas permitiu compreender melhor a aplicação de técnicas de PDI na identificação de vagas, desde o pré-processamento das imagens até a extração de características, classificação e avaliação quantitativa.
 
