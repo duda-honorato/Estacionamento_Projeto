@@ -1,0 +1,47 @@
+{
+    "metodo": "Classificador por centroides com distancia euclidiana",
+    "protocolo": "Leave-One-Image-Out (LOIO)",
+    "normalizacao": "Media e desvio-padrao calculados somente no conjunto de treinamento de cada rodada",
+    "configuracoes_atributos": {
+        "estrutural": [
+            "densidade_bordas",
+            "desvio_padrao"
+        ],
+        "estrutural_hsv": [
+            "densidade_bordas",
+            "desvio_padrao",
+            "hsv_media_saturacao",
+            "hsv_desvio_saturacao",
+            "hsv_media_valor",
+            "hsv_desvio_valor"
+        ],
+        "estrutural_glcm": [
+            "densidade_bordas",
+            "desvio_padrao",
+            "glcm_contraste",
+            "glcm_homogeneidade",
+            "glcm_energia"
+        ],
+        "m3_completo": [
+            "densidade_bordas",
+            "desvio_padrao",
+            "hsv_media_saturacao",
+            "hsv_desvio_saturacao",
+            "hsv_media_valor",
+            "hsv_desvio_valor",
+            "glcm_contraste",
+            "glcm_homogeneidade",
+            "glcm_energia"
+        ]
+    },
+    "parametros_preprocessamento": {
+        "blur": 5,
+        "canny_min": 50,
+        "canny_max": 150,
+        "usar_clahe": false,
+        "usar_morfologia": true,
+        "kernel_fechamento": 5,
+        "kernel_abertura": 3,
+        "area_minima_componente": 20
+    }
+}

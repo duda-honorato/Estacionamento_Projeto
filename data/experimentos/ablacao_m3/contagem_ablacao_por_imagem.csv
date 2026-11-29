@@ -1,0 +1,6 @@
+imagem,ocupadas_reais,baseline_m2_ocupadas_previstas,baseline_m2_erro_absoluto,estrutural_ocupadas_previstas,estrutural_erro_absoluto,estrutural_hsv_ocupadas_previstas,estrutural_hsv_erro_absoluto,estrutural_glcm_ocupadas_previstas,estrutural_glcm_erro_absoluto,m3_completo_ocupadas_previstas,m3_completo_erro_absoluto
+0.png,1,1,0,1,0,2,1,1,0,1,0
+1.png,3,2,1,6,3,6,3,5,2,6,3
+2.png,3,2,1,2,1,2,1,2,1,2,1
+3.png,0,0,0,0,0,0,0,0,0,0,0
+4.png,0,0,0,0,0,0,0,0,0,0,0

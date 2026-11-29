@@ -37,10 +37,14 @@ CONFIGURACOES_ATRIBUTOS = {
 }
 
 
+
 def calcular_mae_contagem(
     registros: list[dict],
     nome_previsao: str
 ) -> tuple[float, list[dict]]:
+    if not registros:
+        raise ValueError("Nao ha registros para calcular a contagem.")
+
     imagens = sorted({
         registro["imagem"]
         for registro in registros
@@ -82,10 +86,17 @@ def calcular_mae_contagem(
     return erro_absoluto_medio, resultados_por_imagem
 
 
+
+
 def calcular_matriz_confusao(
     referencias: list[int],
     previsoes: list[int]
 ) -> dict:
+    if len(referencias) != len(previsoes):
+        raise ValueError(
+            "As listas de referencias e previsoes devem ter o mesmo tamanho."
+        )
+
     return {
         "VP": sum(
             real == 1 and previsto == 1
@@ -106,9 +117,15 @@ def calcular_matriz_confusao(
     }
 
 
+
 def avaliar_loio_ablacao(
     linhas: list[dict]
 ) -> tuple[list[dict], dict]:
+    if not linhas:
+        raise ValueError(
+            "Nenhuma amostra foi fornecida para a avaliacao LOIO."
+        )
+
     imagens = sorted({
         linha["imagem"]
         for linha in linhas

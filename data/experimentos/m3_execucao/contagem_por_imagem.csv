@@ -1,0 +1,6 @@
+imagem,ocupadas_reais,baseline_ocupadas_previstas,baseline_erro_absoluto,m3_ocupadas_previstas,m3_erro_absoluto
+0.png,1,1,0,1,0
+1.png,3,2,1,6,3
+2.png,3,2,1,2,1
+3.png,0,0,0,0,0
+4.png,0,0,0,0,0

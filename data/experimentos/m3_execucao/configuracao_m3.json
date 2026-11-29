@@ -1,0 +1,26 @@
+{
+    "metodo": "Classificador por centroides com distância euclidiana",
+    "normalizacao": "Média e desvio-padrão calculados somente no conjunto de treinamento de cada rodada",
+    "atributos": [
+        "densidade_bordas",
+        "desvio_padrao",
+        "hsv_media_saturacao",
+        "hsv_desvio_saturacao",
+        "hsv_media_valor",
+        "hsv_desvio_valor",
+        "glcm_contraste",
+        "glcm_homogeneidade",
+        "glcm_energia"
+    ],
+    "textura": "GLCM simétrica, quantização em 16 níveis, deslocamentos horizontal e vertical",
+    "parametros_preprocessamento": {
+        "blur": 5,
+        "canny_min": 50,
+        "canny_max": 150,
+        "usar_clahe": false,
+        "usar_morfologia": true,
+        "kernel_fechamento": 5,
+        "kernel_abertura": 3,
+        "area_minima_componente": 20
+    }
+}

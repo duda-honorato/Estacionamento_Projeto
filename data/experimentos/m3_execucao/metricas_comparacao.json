@@ -1,0 +1,34 @@
+{
+    "protocolo": "Leave-One-Image-Out (LOIO)",
+    "quantidade_imagens": 5,
+    "quantidade_amostras": 30,
+    "baseline_m2": {
+        "acuracia": 0.9333333333333333,
+        "precisao": 1.0,
+        "revocacao": 0.7142857142857143,
+        "f1": 0.8333333333333333,
+        "erros": 2,
+        "matriz_confusao": {
+            "VP": 5,
+            "FP": 0,
+            "FN": 2,
+            "VN": 23
+        },
+        "mae_contagem_por_imagem": 0.4
+    },
+    "solucao_m3": {
+        "acuracia": 0.8666666666666667,
+        "precisao": 0.6666666666666666,
+        "revocacao": 0.8571428571428571,
+        "f1": 0.75,
+        "erros": 4,
+        "matriz_confusao": {
+            "VP": 6,
+            "FP": 3,
+            "FN": 1,
+            "VN": 20
+        },
+        "mae_contagem_por_imagem": 0.8
+    },
+    "limitacao": "Avaliação exploratória com cinco imagens. O protocolo separa uma imagem inteira por rodada, mas não comprova generalização para outras câmeras, sessões ou estacionamentos."
+}

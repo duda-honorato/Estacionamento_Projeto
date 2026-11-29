@@ -1,0 +1,78 @@
+{
+    "protocolo": "Leave-One-Image-Out (LOIO)",
+    "quantidade_imagens": 5,
+    "quantidade_amostras": 30,
+    "resultados": {
+        "baseline_m2": {
+            "acuracia": 0.9333333333333333,
+            "precisao": 1.0,
+            "revocacao": 0.7142857142857143,
+            "f1": 0.8333333333333333,
+            "erros": 2,
+            "matriz_confusao": {
+                "VP": 5,
+                "FP": 0,
+                "FN": 2,
+                "VN": 23
+            },
+            "mae_contagem_por_imagem": 0.4
+        },
+        "estrutural": {
+            "acuracia": 0.8666666666666667,
+            "precisao": 0.6666666666666666,
+            "revocacao": 0.8571428571428571,
+            "f1": 0.75,
+            "erros": 4,
+            "matriz_confusao": {
+                "VP": 6,
+                "FP": 3,
+                "FN": 1,
+                "VN": 20
+            },
+            "mae_contagem_por_imagem": 0.8
+        },
+        "estrutural_hsv": {
+            "acuracia": 0.8333333333333334,
+            "precisao": 0.6,
+            "revocacao": 0.8571428571428571,
+            "f1": 0.7058823529411764,
+            "erros": 5,
+            "matriz_confusao": {
+                "VP": 6,
+                "FP": 4,
+                "FN": 1,
+                "VN": 19
+            },
+            "mae_contagem_por_imagem": 1.0
+        },
+        "estrutural_glcm": {
+            "acuracia": 0.9,
+            "precisao": 0.75,
+            "revocacao": 0.8571428571428571,
+            "f1": 0.7999999999999999,
+            "erros": 3,
+            "matriz_confusao": {
+                "VP": 6,
+                "FP": 2,
+                "FN": 1,
+                "VN": 21
+            },
+            "mae_contagem_por_imagem": 0.6
+        },
+        "m3_completo": {
+            "acuracia": 0.8666666666666667,
+            "precisao": 0.6666666666666666,
+            "revocacao": 0.8571428571428571,
+            "f1": 0.75,
+            "erros": 4,
+            "matriz_confusao": {
+                "VP": 6,
+                "FP": 3,
+                "FN": 1,
+                "VN": 20
+            },
+            "mae_contagem_por_imagem": 0.8
+        }
+    },
+    "limitacao": "Avaliacao exploratoria com cinco imagens e trinta amostras. O protocolo separa uma imagem inteira por rodada, mas nao comprova generalizacao para outras cameras, sessoes ou estacionamentos."
+}
