@@ -9,7 +9,8 @@ Documento de proposta do Projeto Aplicado de Processamento de Imagens (2026-02),
 | Disciplina | Processamento de Imagens — 2026-02 |
 | Grupo | Detecção de Vagas Disponíveis em Estacionamento |
 | Integrantes | João Matheus de Oliveira Vieira, Maria Eduarda de Melo Honorato e Scheila Carolini da Silva Ceresa |
-| Etapa atual | M2 — implementação parcial e avaliação |
+| Etapa M2 | implementação parcial e avaliação |
+| Etapa atual | M3 — baseline congelado e comparação com o método final |
 
 ## 2. Problema
 
@@ -58,7 +59,7 @@ Desenvolver e avaliar uma solução em Python e OpenCV para classificar vagas de
 
 ### 4.3 Fora do escopo mínimo
 
-- Detecção automática das vagas (pode ser investigada na M3).
+- Detecção automática das vagas (descartada: as vagas continuam delimitadas manualmente).
 - Várias câmeras ou mudança de perspectiva.
 - Processamento de vídeo em tempo real.
 - Classificadores com aprendizado de máquina.
@@ -69,7 +70,7 @@ Desenvolver e avaliar uma solução em Python e OpenCV para classificar vagas de
 |---|---|
 | Fonte | Dataset PKLot — https://web.inf.ufpr.br/luizoliveira/research-interests/pklot/ |
 | Câmera | Uma única câmera fixa, com vista elevada do estacionamento |
-| Subconjunto do PKLot | PUCPR] |
+| Subconjunto do PKLot | PUCPR |
 | Quantidade | 5 imagens (`images/input/0.png` a `4.png`) |
 | Resolução | 1280 × 720 pixels, 3 canais (BGR) |
 | Condições | Diferentes iluminações (incluindo sombra forte) e diferentes níveis de ocupação |
@@ -83,7 +84,7 @@ Os retângulos das vagas terminam logo acima da faixa de grama (y = 308), para n
 
 ## 6. Pipeline
 
-Os diagramas estão em [`Diagrama_Pipeline_M2.md`](../Diagrama_Pipeline_M2.md) (visão geral) e [`Diagrama_Arquitetura_M2.md`](../Diagrama_Arquitetura_M2.md) (detalhado por etapa e por módulo).
+Os diagramas estão em [`Diagrama_Pipeline_M2.md`](../Diagramas/Diagrama_Pipeline_M2.md) (visão geral) e [`Diagrama_Arquitetura_M2.md`](../Diagramas/Diagrama_Arquitetura_M2.md) (detalhado por etapa e por módulo).
 
 | Etapa | Descrição | Módulo |
 |---|---|---|
@@ -143,8 +144,7 @@ Com VP = verdadeiro positivo, FP = falso positivo, FN = falso negativo e VN = ve
 
 ## 10. Próximos passos (M3)
 
-- Ampliar o conjunto de imagens e separar calibração e avaliação.
-- Investigar a detecção automática das vagas.
+- Comparar o método da M3 com o baseline congelado, nas mesmas imagens e com as mesmas métricas.
 - Avaliar a combinação de atributos.
 
 ## 11. Referências
