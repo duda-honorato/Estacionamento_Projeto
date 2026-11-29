@@ -10,13 +10,32 @@ O projeto investiga técnicas clássicas de Processamento Digital de Imagens par
 
 ---
 
-## 1. Integrantes da Equipe e Responsabilidades
+## 12. Contribuições Individuais dos Integrantes
 
-| Integrante | Papel principal | Contribuições registradas na M2 |
-|---|---|---|
-| **João Matheus de Oliveira Vieira** | Engenharia de PDI e pipeline | Implementação do pipeline de PDI (`processamento.py`, `pipeline.py`, `delimitador_vagas.py`), operações de Canny, morfologia matemática, componentes conexos e suíte de testes com `pytest`. |
-| **Maria Eduarda de Melo Honorato** | Pesquisa experimental e avaliação | Concepção do protocolo experimental, rotulagem manual de referência (`annotations/rotulos.csv`), módulo `experimentos.py`, validação cruzada LOIO, análise quantitativa e diagnóstico de erros. |
-| **Scheila Carolini da Silva Ceresa** | Interface, reprodutibilidade e documentação | Desenvolvimento da interface desktop Tkinter (`interface.py`), documentação técnica, gestão de dependências e revisão de qualidade. |
+As contribuições abaixo reúnem as atividades das etapas M2 e M3. Os arquivos citados servem como evidência de cada parte do trabalho, junto com o histórico de commits do repositório.
+
+- **João Matheus de Oliveira Vieira:**
+  - Participação na arquitetura do pipeline de PDI.
+  - Desenvolvimento dos módulos de processamento, pipeline e delimitação das vagas (`processamento.py`, `pipeline.py`, `delimitador_vagas.py`).
+  - Implementação de operações de Canny, morfologia e componentes conexos.
+  - Na M3: integração das características da M3 ao pipeline de processamento e apoio à implementação e aos testes do classificador e dos experimentos (`classificador_m3.py`, `experimentos_m3.py`).
+
+- **Maria Eduarda de Melo Honorato:**
+  - Desenvolvimento do protocolo experimental da M2.
+  - Participação nos experimentos comparativos e na análise dos resultados.
+  - Rotulagem das amostras e análise dos erros.
+  - Na M3: fusão de atributos, com a extração das características de cor (HSV) e textura (GLCM) e sua combinação com os descritores estruturais (`caracteristicas_m3.py`), os testes correspondentes (`test_caracteristicas_m3.py`) e a análise dos resultados da ablação.
+
+- **Scheila Carolini da Silva Ceresa:**
+  - Desenvolvimento e manutenção da interface gráfica do projeto (`interface.py`).
+  - Organização do repositório e documentação técnica.
+  - Configuração de dependências e apoio à reprodutibilidade (`requirements.txt`, `pytest.ini`).
+  - Na M3: participação na implementação, validação e documentação dos experimentos (`experimentos_ablacao_m3.py`, `test_experimentos_ablacao_m3.py`).
+
+- **Atividades realizadas em conjunto:**
+  - Congelamento da baseline M2 conforme a orientação do professor (`config/baseline_congelado.json`, `tests/test_baseline_congelado.py`, `src/estacionamento/avaliacao.py`).
+  - Revisão de coerência entre código, README e relatórios.
+  - Redação do relatório final e preparação da apresentação.
 
 As contribuições acima reproduzem as responsabilidades registradas para a M2. As implementações da M3 estão descritas tecnicamente nas seções seguintes, sem atribuição individual adicional não documentada.
 
