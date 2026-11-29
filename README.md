@@ -8,9 +8,22 @@ Projeto Aplicado Longitudinal desenvolvido no curso de Ciência da Computação,
 
 O projeto investiga técnicas clássicas de Processamento Digital de Imagens para identificar vagas de estacionamento livres ou ocupadas em imagens de uma câmera fixa. A evolução está organizada em três etapas: proposta inicial (M1), implementação e avaliação de uma baseline baseada em bordas (M2) e extensão experimental com características de cor e textura (M3).
 
+**Estágio atual:** M3 concluída — baseline M2 congelada, características HSV e GLCM, classificador por centroides e ablação avaliados por LOIO.
+
+### Documentação
+
+| Documento | Conteúdo |
+|---|---|
+| [`docs/relatorio_m3.md`](docs/relatorio_m3.md) | **Relatório final (M2 + M3):** problema, método, protocolo, resultados, análise de erros, ameaças à validade, conclusão e instruções de reprodução |
+| [`docs/relatorio_m2.md`](docs/relatorio_m2.md) | Relatório técnico entregue na M2 |
+| [`docs/PROPOSTA.md`](docs/PROPOSTA.md) | Proposta técnica, escopo e parâmetros |
+| [`docs/revisao_m1_plano_m2.md`](docs/revisao_m1_plano_m2.md) | Revisão da devolutiva da M1 e plano da M2 |
+| [`Diagramas/`](Diagramas/) | Diagramas de pipeline e arquitetura (M1 e M2) |
+| [Seção 11 — Instruções de Execução](#11-instruções-de-execução) | Comandos para reproduzir o pipeline, os experimentos e a ablação |
+
 ---
 
-## 12. Contribuições Individuais dos Integrantes
+## 1. Contribuições Individuais dos Integrantes
 
 As contribuições abaixo reúnem as atividades das etapas M2 e M3. Os arquivos citados servem como evidência de cada parte do trabalho, junto com o histórico de commits do repositório.
 
@@ -189,7 +202,11 @@ O módulo `experimentos_ablacao_m3.py` compara quatro configurações de atribut
 | `estrutural_glcm` | Características estruturais e as três características GLCM. |
 | `m3_completo` | Todas as nove características estruturais, HSV e GLCM. |
 
-O objetivo da ablação é observar como a inclusão de cada grupo de características afeta a classificação. Todas as configurações são avaliadas pelo mesmo protocolo LOIO e comparadas com a baseline M2.
+**Pergunta técnica:** mantendo o mesmo classificador, os mesmos dados e o mesmo protocolo LOIO, acrescentar características de cor (HSV) ou de textura (GLCM) às características estruturais reduz os erros, em especial os falsos negativos de veículos escuros?
+
+Como só o conjunto de atributos muda entre as quatro configurações, a ablação é a comparação controlada do projeto. Já a comparação entre a baseline M2 e as configurações M3 compara sistemas: mudam ao mesmo tempo o classificador (limiar → centroides) e os atributos, então ela não isola a contribuição de cada mudança.
+
+O plano da M2 previa textura por GLCM e LBP; na M3, apenas a GLCM foi implementada, para limitar o número de atributos diante das 30 amostras disponíveis.
 
 ### 6.4 Organização dos módulos M3
 
