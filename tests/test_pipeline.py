@@ -158,6 +158,7 @@ def test_executar_pipeline_end_to_end(tmp_path: Path) -> None:
     assert (pasta_output / "parametros.json").is_file()
     assert (pasta_output / "0_classificada.png").is_file()
     assert (pasta_output / "intermediarias" / "0_vaga_01_etapas.png").is_file()
+    assert (pasta_output / "metricas.txt").is_file()
 
     with (pasta_output / "caracteristicas.csv").open("r", encoding="utf-8") as f:
         linhas = list(csv.DictReader(f))
