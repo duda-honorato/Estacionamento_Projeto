@@ -111,6 +111,8 @@ O fluxo implementado foi:
 9. Extração dos atributos visuais.
 10. Classificação das vagas por meio de um limiar.
 
+A `densidade_bordas` é calculada diretamente sobre a saída do Canny (etapa 5). Por isso, a morfologia e os componentes conexos (etapas 6 a 8) não influenciam a decisão da baseline: eles só produzem os descritores `area_mascara`, `maior_componente` e `num_componentes`, usados na comparação dos experimentos. Na prática, a baseline é: escala de cinza → suavização Gaussiana 5 × 5 → Canny 50/150 → `densidade_bordas >= 0,076`.
+
 ### 4.2 Características extraídas na M2
 
 Foram implementados cinco descritores:
@@ -158,6 +160,15 @@ O principal erro identificado ocorreu na imagem `2.png`, na vaga `vaga_05`, ocup
 Também foi analisada a imagem `4.png`, na qual uma vaga livre apresentava uma sombra diagonal. Nesse caso, o desvio padrão aumentou, mas a densidade de bordas permaneceu baixa, permitindo a classificação correta.
 
 Essas situações motivaram a investigação de características adicionais na M3, principalmente atributos de cor e textura.
+
+### 4.6 Baseline congelada e escopo da M3
+
+Seguindo a orientação do professor — congelar o pipeline de classificação por descritores e escolher uma baseline simples, sem adicionar funcionalidades de interface que não contribuam para a avaliação —, o pipeline da M2 foi congelado como referência fixa para a comparação com a M3.
+
+- **Fonte única dos parâmetros:** o limiar (0,076) e os parâmetros do pipeline estão registrados em `config/baseline_congelado.json`. O `pipeline.py`, o `experimentos.py` e o `interface.py` leem esses valores do arquivo, e o teste `tests/test_baseline_congelado.py` falha se algum deles for alterado.
+- **Interface:** a interface Tkinter passou a exibir os parâmetros da baseline sem permitir editá-los e não recebeu novas funcionalidades. As métricas de avaliação foram movidas para `src/estacionamento/avaliacao.py`, de modo que o `pipeline.py` gera o `metricas.txt` mesmo sem a interface.
+- **Limiar aparente e LOIO:** o limiar 0,076 foi escolhido com as 30 amostras, portanto o resultado direto (96,7%) é aparente. A comparação com a M3 usa o resultado LOIO da baseline.
+- **Ajuste de escopo:** as tarefas T1 (ampliação do dataset), T3 (SVM/Random Forest), T4 (recalibração automática por homografia) e T5 (dashboard e exportação de relatórios na interface), previstas no `docs/relatorio_m2.md`, foram retiradas do escopo da M3. A avaliação continua com as 30 amostras (5 imagens × 6 vagas).
 
 ---
 
@@ -373,13 +384,15 @@ Entre os principais arquivos utilizados na M2 e M3 estão:
 | `src/estacionamento/leitor_imagens.py` | Leitura e validação das imagens |
 | `src/estacionamento/delimitador_vagas.py` | Gerenciamento das coordenadas e extração das ROIs |
 | `src/estacionamento/processamento.py` | Operações de processamento de imagens |
-| `src/estacionamento/pipeline.py` | Execução do pipeline de classificação |
+| `src/estacionamento/pipeline.py` | Execução do pipeline de classificação pela baseline congelada |
+| `src/estacionamento/avaliacao.py` | Matriz de confusão, métricas e geração do `metricas.txt` |
 | `src/estacionamento/experimentos.py` | Experimentos e avaliação da abordagem da M2 |
 | `src/estacionamento/caracteristicas_m3.py` | Extração das características adicionais da M3 |
 | `src/estacionamento/classificador_m3.py` | Classificador baseado em centroides |
 | `src/estacionamento/experimentos_m3.py` | Avaliação LOIO do classificador M3 |
 | `src/estacionamento/experimentos_ablacao_m3.py` | Comparação das configurações por ablação |
-| `interface.py` | Interface gráfica do projeto |
+| `interface.py` | Interface gráfica do projeto (atalho com a baseline fixa, sem parâmetros editáveis) |
+| `config/baseline_congelado.json` | Parâmetros e limiar congelados da baseline M2 |
 | `annotations/vagas.json` | Coordenadas das vagas |
 | `annotations/rotulos.csv` | Rótulos de referência |
 | `tests/` | Testes automatizados |
