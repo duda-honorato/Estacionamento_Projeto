@@ -26,7 +26,7 @@ graph TD
     end
 
     subgraph Testes ["Qualidade & Testes"]
-        PYTEST["tests/ (46 testes unitários com pytest)"]
+        PYTEST["tests/ (64 testes unitários com pytest)"]
     end
 
     subgraph Saidas ["Resultados Gerados"]
