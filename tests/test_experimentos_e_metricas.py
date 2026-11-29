@@ -5,10 +5,10 @@ from estacionamento.experimentos import (
     melhor_limiar as melhor_limiar_exp,
     metricas as metricas_exp,
 )
-from interface import (
+from interface import converter_limiar
+from estacionamento.avaliacao import (
     calcular_metricas,
     contar_matriz,
-    converter_limiar,
     dividir,
     melhor_limiar as melhor_limiar_interface,
     tabela,
