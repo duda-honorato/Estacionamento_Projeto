@@ -3,6 +3,7 @@ import csv
 import json
 from dataclasses import asdict
 from pathlib import Path
+from .avaliacao import resumir_resultados
 
 import cv2
 import numpy as np
@@ -21,6 +22,13 @@ ATRIBUTOS = [
 
 EXTENSOES = {".png", ".jpg", ".jpeg"}
 
+CONFIG_BASELINE = Path(__file__).resolve().parents[2] / "config" / "baseline_congelado.json"
+
+
+def limiar_baseline() -> float:
+    """Limiar do baseline congelado, lido de config/baseline_congelado.json."""
+    with CONFIG_BASELINE.open("r", encoding="utf-8") as arquivo:
+        return float(json.load(arquivo)["classificador"]["limiar_m2"])
 
 def configurar_argumentos() -> argparse.Namespace:
     analisador = argparse.ArgumentParser(
@@ -54,8 +62,9 @@ def configurar_argumentos() -> argparse.Namespace:
     analisador.add_argument("--atributo", choices=ATRIBUTOS,
                             default="densidade_bordas",
                             help="Atributo usado na classificação por limiar.")
-    analisador.add_argument("--limiar", type=float,
-                            help="Se informado, vaga com atributo >= limiar é OCUPADA (1).")
+    analisador.add_argument("--limiar", type=float, default=limiar_baseline(),
+                            help="Vaga com atributo >= limiar é OCUPADA (1). "
+                                 "Padrão: limiar do baseline congelado.")
 
     return analisador.parse_args()
 
@@ -217,6 +226,7 @@ def executar_pipeline(argumentos: argparse.Namespace) -> None:
     }
     with (pasta_saida / "parametros.json").open("w", encoding="utf-8") as arquivo:
         json.dump(configuracao, arquivo, ensure_ascii=False, indent=4)
+    print(resumir_resultados(pasta_saida, ATRIBUTOS))
 
     print(f"Concluído. {len(linhas)} vagas analisadas. Resultados em: {pasta_saida}")
 
