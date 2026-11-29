@@ -425,7 +425,7 @@ Ao final da execução da suíte de testes, foram obtidos:
 Resultado registrado:
 
 ```text
-63 passed in 1.10s
+64 passed in 2.03s
 ```
 
 Esse resultado indica que os testes automatizados existentes foram executados com sucesso no ambiente utilizado durante a validação do projeto.
@@ -481,13 +481,13 @@ As contribuições abaixo preservam a divisão de atividades documentada na etap
   - Participação na arquitetura do pipeline de PDI.
   - Desenvolvimento dos módulos de processamento, pipeline e delimitação das vagas.
   - Implementação de operações de Canny, morfologia e componentes conexos.
-  - [Complementar com as atividades efetivamente realizadas na M3.]
+  - Participação na validação.
 
 - **Maria Eduarda de Melo Honorato:**
   - Desenvolvimento do protocolo experimental da M2.
   - Participação nos experimentos comparativos e na análise dos resultados.
   - Rotulagem das amostras e análise dos erros.
-  - [Complementar com as atividades efetivamente realizadas na M3.]
+  - Participação na validação e documentação dos experimentos da M3.
 
 - **Scheila Carolini da Silva Ceresa:**
   - Desenvolvimento e manutenção da interface gráfica do projeto.
