@@ -445,6 +445,32 @@ Outra limitação é a dependência das coordenadas previamente delimitadas. Cas
 
 Os resultados da M3 também mostram que a inclusão de características adicionais não garante melhoria na classificação. A configuração completa apresentou resultado inferior à combinação estrutural + GLCM, demonstrando a necessidade de avaliar cuidadosamente a contribuição de cada atributo.
 
+### 10.1 Ameaças à validade
+
+Os resultados devem ser lidos considerando as seguintes ameaças, que limitam o alcance das conclusões:
+
+- **Rótulos de referência produzidos pelo próprio grupo.** O `annotations/rotulos.csv` foi rotulado manualmente pela equipe, sem uma segunda anotação independente nem medida de concordância entre anotadores. Um rótulo incorreto alteraria diretamente as métricas, e em um conjunto de 30 amostras cada amostra tem peso grande.
+- **Limiar ajustado nos mesmos dados avaliados.** O limiar 0,076 foi escolhido com as 30 amostras; por isso, o resultado direto (96,7% de acurácia) é aparente e otimista. A comparação com a M3 usa o resultado LOIO, mas os parâmetros do pipeline (blur, Canny, kernels e área mínima) também foram escolhidos nos experimentos da M2 com essas mesmas imagens, e não foram reajustados por rodada.
+- **Imagens provavelmente não independentes.** As cinco imagens vêm da mesma câmera e foram escolhidas de forma que as mesmas coordenadas de vagas valessem para todas; as datas e os horários de captura não foram documentados. O LOIO separa uma imagem inteira por rodada, mas imagens da mesma câmera e de condições parecidas compartilham fundo, enquadramento e iluminação. Assim, o LOIO evita usar a mesma imagem no ajuste e na avaliação, mas não garante independência entre as rodadas nem mede a generalização para outras câmeras ou dias.
+- **Seleção de configurações nos dados de avaliação.** Os cinco experimentos da M2 e as quatro configurações da ablação foram comparados usando as mesmas 30 amostras. Apontar a configuração estrutural + GLCM como "a mais promissora" é uma escolha feita sobre os próprios resultados de avaliação, e não sobre um conjunto separado.
+- **Diferenças pequenas em números absolutos.** Com 30 amostras, um erro a mais ou a menos muda a acurácia em 3,33 pontos percentuais; com 7 vagas ocupadas, uma vaga ocupada muda a revocação em 14,3 pontos percentuais. A diferença entre a baseline (2 erros) e a melhor configuração da M3 (3 erros) é de uma única amostra e não permite afirmar que um método é superior ao outro.
+- **Interferência de elementos fora da vaga.** Algumas ROIs incluem partes de veículos vizinhos ou da fileira seguinte (por exemplo, a `2.png/vaga_05` e a `4.png/vaga_01`, na seção 6.5). Esses elementos geram bordas e alteram as estatísticas de cor e textura sem relação com a ocupação da vaga.
+- **Cobertura limitada de condições.** O conjunto não contém chuva, noite, oclusões fortes nem outros estacionamentos. A ausência de erros nessas situações não pode ser interpretada como robustez a elas.
+
+### 10.2 Efeito do desbalanceamento entre as classes
+
+O conjunto tem 7 vagas ocupadas e 23 livres (23,3% de ocupadas), e a distribuição por imagem também é desigual: `0.png` tem 1 vaga ocupada, `1.png` e `2.png` têm 3 cada, e `3.png` e `4.png` não têm nenhuma.
+
+Esse desbalanceamento afeta a interpretação das métricas:
+
+- **A acurácia sozinha engana.** Um classificador trivial que responde "livre" para todas as vagas acertaria 23 de 30 amostras (76,7% de acurácia), com revocação e F1 iguais a zero. Por isso, a acurácia da baseline (93,33% no LOIO) deve ser lida junto com a revocação (71,43%) e o F1 (0,8333), e a matriz de confusão é apresentada para todas as configurações.
+- **A classe ocupada é a que tem menos evidência.** Com apenas 7 exemplos positivos, cada falso negativo pesa muito na revocação, e os resultados para a classe ocupada são os menos estáveis.
+- **O critério de escolha do limiar favorece a classe majoritária.** O limiar da baseline é escolhido maximizando a acurácia nas imagens de treino de cada rodada. Como há mais vagas livres, esse critério tende a preferir limiares que preservam as livres, o que ajuda a explicar a precisão de 100% e a revocação menor.
+- **O classificador por centroides não considera a proporção das classes.** Cada amostra é atribuída ao centroide mais próximo, independentemente de quantas amostras cada classe tem no treino. Isso tende a produzir mais previsões "ocupada" do que um critério que maximiza a acurácia, o que é uma explicação provável para a M3 ter revocação maior (85,71%) e mais falsos positivos.
+- **Duas imagens não têm vagas ocupadas.** Nas rodadas LOIO em que `3.png` ou `4.png` são avaliadas, não existe nenhum positivo; essas rodadas só podem gerar verdadeiros negativos ou falsos positivos. Por esse motivo, as métricas são calculadas somando as previsões das cinco rodadas, e não pela média das métricas de cada rodada.
+
+### 10.3 Trabalhos futuros
+
 Como possibilidades de continuidade, destacam-se:
 
 1. Ampliar o conjunto de imagens e amostras.
