@@ -2,7 +2,7 @@
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![OpenCV](https://img.shields.io/badge/OpenCV-PDI-green.svg)](https://opencv.org/)
-[![pytest](https://img.shields.io/badge/tests-63%20passed-success.svg)](https://pytest.org/)
+[![pytest](https://img.shields.io/badge/tests-64%20passed-success.svg)](https://pytest.org/)
 
 Projeto Aplicado Longitudinal desenvolvido no curso de Ciência da Computação, na disciplina de **Processamento Digital de Imagens (PDI)** — período **2026-02**.
 
@@ -93,11 +93,11 @@ flowchart LR
     B --> C["Escala de cinza"]
     C --> D["Filtro gaussiano 5x5"]
     D --> E["Canny 50/150"]
-    E --> F["Fechamento 5x5 e abertura 3x3"]
-    F --> G["Componentes conexos"]
-    G --> H["Descritores"]
-    H --> I["Limiar de densidade de bordas"]
-    I --> J["Classe livre ou ocupada"]
+    E --> F["densidade_bordas = pixels de borda / área da ROI"]
+    F --> G{"densidade_bordas >= 0.076?"}
+    G -- Sim --> H["Ocupada (1)"]
+    G -- Não --> I["Livre (0)"]
+    E -.-> M["Morfologia + componentes conexos<br/>(só para os descritores comparados nos experimentos)"]
 ```
 
 ### 5.1 Etapas do processamento
@@ -118,13 +118,17 @@ flowchart LR
    - `num_componentes`: quantidade de componentes conexos válidos.
 8. **Classificação:** quando `densidade_bordas >= 0.076`, a vaga é classificada como ocupada (1); caso contrário, como livre (0).
 
+A `densidade_bordas` é calculada diretamente sobre as bordas do Canny. Por isso, a morfologia e os componentes conexos não influenciam a decisão da baseline: eles só produzem os descritores `area_mascara`, `maior_componente` e `num_componentes`, usados na comparação dos experimentos.
+
 ### 5.2 Baseline congelada
 
 A partir da M3, a baseline M2 é mantida como referência fixa para comparação. Seus parâmetros estão registrados em `config/baseline_congelado.json` e são verificados por `tests/test_baseline_congelado.py`. A versão congelada é identificada pela tag `m2-baseline`.
 
-- **Regra:** `densidade_bordas >= limiar` indica vaga ocupada.
-- **Parâmetros do pipeline:** blur 5 × 5, Canny 50/150, fechamento 5 × 5, abertura 3 × 3 e área mínima de componente de 20 pixels.
-- **Avaliação:** na validação LOIO, o limiar é calibrado somente com as imagens de treinamento e aplicado à imagem separada para avaliação.
+- **Regra:** cinza → blur 5 × 5 → Canny 50/150 → `densidade_bordas >= 0,076` indica vaga ocupada.
+- **Parâmetros registrados:** blur 5 × 5, Canny 50/150, fechamento 5 × 5, abertura 3 × 3 e área mínima de componente de 20 pixels (os três últimos afetam apenas os descritores comparados nos experimentos).
+- **Fonte única:** `pipeline.py`, `experimentos.py` e `interface.py` leem o limiar e os parâmetros de `config/baseline_congelado.json`; a interface exibe esses valores, mas não permite editá-los.
+- **Avaliação:** o limiar 0,076 foi escolhido nas 30 amostras, então o resultado direto é aparente (otimista). Na validação LOIO, o limiar é calibrado somente com as imagens de treinamento e aplicado à imagem separada para avaliação.
+- **Escopo (orientação do professor):** o pipeline de classificação por descritores da M2 foi congelado como baseline. As tarefas T1 (ampliação do dataset), T3 (SVM/Random Forest), T4 (recalibração automática por homografia) e T5 (dashboard e exportação de relatórios na interface), listadas no `docs/relatorio_m2.md`, foram retiradas do escopo. A interface não recebe novas funcionalidades.
 - **Finalidade:** permitir uma comparação controlada entre a abordagem M2 e as configurações desenvolvidas na M3.
 
 ---
@@ -219,6 +223,7 @@ Os demais descritores avaliados foram `area_mascara`, `desvio_padrao`, `maior_co
 ### 7.4 Casos de erro e condições difíceis
 
 - **Falso negativo:** na imagem `2.png`, vaga `vaga_05`, um veículo escuro apresentou densidade de bordas de 0,0226, abaixo do limiar 0,076, e foi classificado como livre.
+- **Margem estreita do limiar (LOIO):** a maior densidade entre as vagas livres é 0,0704 e a menor entre as ocupadas detectadas é 0,0824. Ao retirar a imagem `1.png`, o limiar calculado sobe para 0,0831 e a `vaga_05` dessa imagem (0,0824) passa a ser classificada como livre. Esse é o segundo erro do LOIO.
 - **Sombra:** na imagem `4.png`, vaga `vaga_01`, a região vazia apresentava sombra pronunciada. A densidade de bordas permaneceu baixa (0,0196), permitindo a classificação correta como livre.
 
 ---
@@ -279,23 +284,27 @@ Estacionamento_Projeto/
 ├── README.md
 ├── pytest.ini
 ├── requirements.txt
-├── interface.py
-├── Diagrama_Arquitetura_M1.md
-├── Diagrama_Arquitetura_M2.md
-├── Diagrama_Pipeline_M1.jpg
-├── Diagrama_Pipeline_M2.md
+├── .gitignore
+├── interface.py                         # Atalho Tkinter (baseline fixo, não editável)
 ├── annotations/
 │   ├── vagas.json
 │   └── rotulos.csv
 ├── config/
-│   └── baseline_congelado.json
+│   └── baseline_congelado.json          # Fonte única dos parâmetros e do limiar da baseline
 ├── data/
-│   ├── experimentos/
-│   │   └── ablacao_m3/                 # Resultados da ablação M3
-│   └── results/                         # Saídas do pipeline
+│   ├── experimentos/                    # Experimentos M2 (E1 a E5 e LOIO)
+│   │   ├── m3_execucao/                 # Resultados da avaliação M3
+│   │   └── ablacao_m3/                  # Resultados da ablação M3
+│   └── results/                         # Saídas do pipeline (inclui metricas.txt)
+├── Diagramas/
+│   ├── Diagrama_Arquitetura_M1.md
+│   ├── Diagrama_Arquitetura_M2.md
+│   ├── Diagrama_Pipeline_M1.jpg
+│   └── Diagrama_Pipeline_M2.md
 ├── docs/
 │   ├── PROPOSTA.md
 │   ├── revisao_m1_plano_m2.md
+│   ├── relatorio_m2.md                  # Relatório entregue na M2
 │   └── relatorio_m3.md                  # Relatório consolidado M2 + M3
 ├── images/
 │   ├── input/                           # Imagens PKLot (0.png a 4.png)
@@ -310,13 +319,14 @@ Estacionamento_Projeto/
 │       ├── processar_vagas.py
 │       ├── rotular_vagas.py
 │       ├── processamento.py
-│       ├── pipeline.py
+│       ├── pipeline.py                  # Pipeline e classificação pela baseline congelada
+│       ├── avaliacao.py                 # Matriz de confusão, métricas e metricas.txt
 │       ├── experimentos.py
 │       ├── caracteristicas_m3.py
 │       ├── classificador_m3.py
 │       ├── experimentos_m3.py
 │       └── experimentos_ablacao_m3.py
-└── tests/
+└── tests/                               # 64 testes automatizados (pytest)
     ├── test_leitor_imagens.py
     ├── test_delimitador_vagas.py
     ├── test_processamento.py
@@ -385,7 +395,7 @@ Todos os comandos desta seção devem ser executados a partir da **pasta raiz do
 python interface.py
 ```
 
-A interface Tkinter oferece acesso às funcionalidades disponibilizadas pelo projeto. A execução dos módulos pela linha de comando também é possível, conforme os exemplos a seguir.
+A interface Tkinter é um atalho para rodar os testes, o pipeline e os experimentos M2 com a baseline congelada; os parâmetros aparecem na tela, mas não são editáveis. A execução dos módulos pela linha de comando também é possível, conforme os exemplos a seguir.
 
 ### 11.2 Executar os testes automatizados
 
@@ -393,7 +403,7 @@ A interface Tkinter oferece acesso às funcionalidades disponibilizadas pelo pro
 pytest -v
 ```
 
-Na última execução registrada durante o desenvolvimento da M3, a suíte apresentou **63 testes aprovados**.
+Na última execução registrada durante o desenvolvimento da M3, a suíte apresentou **64 testes aprovados**.
 
 ### 11.3 Executar o pipeline da baseline M2
 
@@ -410,7 +420,7 @@ python -m estacionamento.experimentos --input images/input --annotations annotat
 ### 11.5 Executar os experimentos M3
 
 ```bash
-python -m estacionamento.experimentos_m3 --input images/input --annotations annotations/vagas.json --labels annotations/rotulos.csv --output data/experimentos/m3
+python -m estacionamento.experimentos_m3 --input images/input --annotations annotations/vagas.json --labels annotations/rotulos.csv --output data/experimentos/m3_execucao
 ```
 
 Esse experimento executa a avaliação M3 pelo protocolo LOIO e gera os arquivos de características, previsões e métricas correspondentes.
@@ -502,7 +512,7 @@ Conforme determinado nas diretrizes da disciplina, declara-se com transparência
 
 | Ferramenta | Finalidade | Material produzido ou modificado | Procedimento de verificação |
 |---|---|---|---|
-| **Google Antigravity / Claude 3.5 Sonnet / Gemini** | Discussão de alternativas de PDI, auxílio na estruturação de testes unitários parametrizados e revisão de documentação Markdown. | Arquitetura dos arquivos de teste em `tests/`, formatação de tabelas Markdown e sugestões para a interface Tkinter. | A lógica foi inspecionada, revisada e validada em ambiente local por meio da execução dos 63 testes com `pytest` e dos scripts CLI. |
+| **Google Antigravity / Claude 3.5 Sonnet / Gemini** | Discussão de alternativas de PDI, auxílio na estruturação de testes unitários parametrizados e revisão de documentação Markdown. | Arquitetura dos arquivos de teste em `tests/`, formatação de tabelas Markdown e sugestões para a interface Tkinter. | A lógica foi inspecionada, revisada e validada em ambiente local por meio da execução dos 64 testes com `pytest` e dos scripts CLI. |
 
 ---
 
