@@ -220,7 +220,7 @@ def iniciar_interface() -> None:
     from tkinter.scrolledtext import ScrolledText
 
     janela = tk.Tk()
-    janela.title("Detecção de Vagas - M2")
+    janela.title("Detecção de Vagas")
     janela.geometry("920x800")
     janela.minsize(760, 640)
 
