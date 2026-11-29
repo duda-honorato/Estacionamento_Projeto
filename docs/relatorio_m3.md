@@ -425,7 +425,7 @@ Ao final da execução da suíte de testes, foram obtidos:
 Resultado registrado:
 
 ```text
-63 passed in 1.10s
+64 passed in 2.03s
 ```
 
 Esse resultado indica que os testes automatizados existentes foram executados com sucesso no ambiente utilizado durante a validação do projeto.
@@ -503,9 +503,10 @@ As contribuições abaixo preservam a divisão de atividades documentada na etap
 
 Conforme preconizado nas normas da disciplina, declara-se com transparência o uso de ferramentas de IA generativa no projeto:
 
-| Ferramenta Utilizada | Finalidade Específica | Material Produzido ou Modificado | Forma de Validação Pelo Grupo |
+| Ferramenta | Finalidade | Material produzido ou modificado | Procedimento de verificação |
 |---|---|---|---|
-| **Google Antigravity / Claude 3.5 Sonnet / Gemini** | Discussão de alternativas de PDI, auxílio na estruturação de testes unitários parametrizados e revisão de documentação Markdown. | Arquitetura dos arquivos de teste em `tests/`, formatação de tabelas Markdown e sugestões para a interface Tkinter. | Toda a lógica foi inspecionada, refatorada e validada em ambiente local através da execução bem-sucedida dos 64 testes com `pytest` e dos scripts CLI. |
+| **Claude Opus 5.5 (Anthropic), via claude.ai** | Revisão da coerência do projeto na M3: comparação entre código, README, relatórios, diagramas e resultados salvos à luz da orientação do professor (congelar o pipeline por descritores e manter uma baseline simples, sem novas funcionalidades de interface). Apoio na refatoração que retirou o cálculo das métricas de avaliação da interface e na revisão das descrições da documentação para torná-las mais completas e coerentes com o código. | Criação de `src/estacionamento/avaliacao.py` (métricas e `metricas.txt` movidos de `interface.py`); ajustes em `interface.py` (parâmetros da baseline exibidos sem edição), `pipeline.py`, `experimentos.py` e `tests/test_baseline_congelado.py` (leitura do limiar em `config/baseline_congelado.json`); revisão de descrições em `README.md`, `docs/relatorio_m3.md`, `docs/relatorio_m2.md`, `docs/PROPOSTA.md`, `config/baseline_congelado.json` e `Diagramas/`. | As alterações foram revisadas pela equipe antes do commit. A suíte foi executada (64 testes aprovados) e o pipeline, os experimentos M2, a avaliação M3 e a ablação foram executados novamente, conferindo que as métricas e os arquivos em `data/` coincidem com os valores apresentados no README e no relatório. |
+
 ---
 
 ## 14. Referências Bibliográficas
