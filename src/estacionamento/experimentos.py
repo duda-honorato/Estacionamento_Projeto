@@ -10,7 +10,7 @@ import matplotlib.pyplot as plt
 
 from .delimitador_vagas import carregar_anotacoes, extrair_regioes_interesse
 from .leitor_imagens import carregar_imagem  
-from .pipeline import ATRIBUTOS, EXTENSOES, carregar_rotulos  
+from .pipeline import ATRIBUTOS, EXTENSOES, carregar_rotulos, limiar_baseline
 from .processamento import Parametros, processar_vaga  
 
 COR_LIVRE = "#2a78d6"
@@ -220,8 +220,9 @@ def grafico_dispersao(linhas: list[dict], limiar: float, caminho: Path) -> None:
     for l in linhas:
         previsto = int(l["densidade_bordas"] >= limiar)
         if previsto != l["ocupada"]:
+            tipo = "FN" if l["ocupada"] == 1 else "FP"
             eixo.annotate(
-                f"{l['imagem']} {l['vaga_id']}\n(veículo escuro, FN)",
+                f"{l['imagem']} {l['vaga_id']}\n({tipo})",
                 (l["desvio_padrao"], l["densidade_bordas"]),
                 xytext=(12, 18), textcoords="offset points", fontsize=8.5,
                 color=COR_TEXTO, arrowprops={"arrowstyle": "-", "color": COR_TEXTO,
@@ -300,7 +301,7 @@ def configurar_argumentos() -> argparse.Namespace:
     analisador.add_argument("--annotations", required=True, type=Path)
     analisador.add_argument("--labels", required=True, type=Path)
     analisador.add_argument("--output", required=True, type=Path)
-    analisador.add_argument("--limiar", type=float, default=0.076,
+    analisador.add_argument("--limiar", type=float, default=limiar_baseline(),
                             help="Limiar da densidade de bordas desenhado na dispersão.")
 
     # Configuração base (os experimentos variam um parâmetro de cada vez a partir dela)
