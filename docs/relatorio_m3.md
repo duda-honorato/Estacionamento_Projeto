@@ -407,7 +407,7 @@ Também foram adicionadas validações para impedir a execução de determinadas
 
 Ao final da execução da suíte de testes, foram obtidos:
 
-**63 testes aprovados.**
+**64 testes aprovados.**
 
 Resultado registrado:
 
@@ -490,7 +490,7 @@ Conforme preconizado nas normas da disciplina, declara-se com transparência o u
 
 | Ferramenta Utilizada | Finalidade Específica | Material Produzido ou Modificado | Forma de Validação Pelo Grupo |
 |---|---|---|---|
-| **Google Antigravity / Claude 3.5 Sonnet / Gemini** | Discussão de alternativas de PDI, auxílio na estruturação de testes unitários parametrizados e revisão de documentação Markdown. | Arquitetura dos arquivos de teste em `tests/`, formatação de tabelas Markdown e sugestões para a interface Tkinter. | Toda a lógica foi inspecionada, refatorada e validada em ambiente local através da execução bem-sucedida dos 63 testes com `pytest` e dos scripts CLI. |
+| **Google Antigravity / Claude 3.5 Sonnet / Gemini** | Discussão de alternativas de PDI, auxílio na estruturação de testes unitários parametrizados e revisão de documentação Markdown. | Arquitetura dos arquivos de teste em `tests/`, formatação de tabelas Markdown e sugestões para a interface Tkinter. | Toda a lógica foi inspecionada, refatorada e validada em ambiente local através da execução bem-sucedida dos 64 testes com `pytest` e dos scripts CLI. |
 ---
 
 ## 14. Referências Bibliográficas
