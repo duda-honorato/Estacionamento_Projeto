@@ -1,370 +1,516 @@
 # Detecção de Vagas Disponíveis em Estacionamentos por Processamento Digital de Imagens
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![OpenCV](https://img.shields.io/badge/OpenCV-5.x-green.svg)](https://opencv.org/)
-[![pytest](https://img.shields.io/badge/tests-49%20passed-success.svg)](https://pytest.org/)
+[![OpenCV](https://img.shields.io/badge/OpenCV-PDI-green.svg)](https://opencv.org/)
+[![pytest](https://img.shields.io/badge/tests-63%20passed-success.svg)](https://pytest.org/)
 
-Projeto Aplicado Longitudinal desenvolvido no curso de Ciência da Computação na disciplina de **Processamento Digital de Imagens (PDI)** — período **2026-02**.
+Projeto Aplicado Longitudinal desenvolvido no curso de Ciência da Computação, na disciplina de **Processamento Digital de Imagens (PDI)** — período **2026-02**.
+
+O projeto investiga técnicas clássicas de Processamento Digital de Imagens para identificar vagas de estacionamento livres ou ocupadas em imagens de uma câmera fixa. A evolução está organizada em três etapas: proposta inicial (M1), implementação e avaliação de uma baseline baseada em bordas (M2) e extensão experimental com características de cor e textura (M3).
 
 ---
 
 ## 1. Integrantes da Equipe e Responsabilidades
 
-| Integrante | Papel Principal | Contribuições na M2 |
+| Integrante | Papel principal | Contribuições registradas na M2 |
 |---|---|---|
-| **João Matheus de Oliveira Vieira** | Engenharia de PDI & Pipeline | Implementação do pipeline de PDI (`processamento.py`, `pipeline.py`, `delimitador_vagas.py`), operações de Canny, morfologia matemática, componentes conexos e suíte de testes com `pytest`. |
-| **Maria Eduarda de Melo Honorato** | Pesquisa Experimental & Avaliação | Concepção do protocolo experimental, rotulagem manual de referência (`annotations/rotulos.csv`), módulo `experimentos.py`, validação cruzada LOIO, análise quantitativa e diagnóstico de erros. |
-| **Scheila Carolini da Silva Ceresa** | Interface, Reprodutibilidade & Docs | Desenvolvimento da interface desktop Tkinter (`interface.py`), documentação técnica (`docs/relatorio_m2.md`, `docs/PROPOSTA.md`, `docs/revisao_m1_plano_m2.md`), gestão de dependências e revisão de qualidade. |
+| **João Matheus de Oliveira Vieira** | Engenharia de PDI e pipeline | Implementação do pipeline de PDI (`processamento.py`, `pipeline.py`, `delimitador_vagas.py`), operações de Canny, morfologia matemática, componentes conexos e suíte de testes com `pytest`. |
+| **Maria Eduarda de Melo Honorato** | Pesquisa experimental e avaliação | Concepção do protocolo experimental, rotulagem manual de referência (`annotations/rotulos.csv`), módulo `experimentos.py`, validação cruzada LOIO, análise quantitativa e diagnóstico de erros. |
+| **Scheila Carolini da Silva Ceresa** | Interface, reprodutibilidade e documentação | Desenvolvimento da interface desktop Tkinter (`interface.py`), documentação técnica, gestão de dependências e revisão de qualidade. |
+
+As contribuições acima reproduzem as responsabilidades registradas para a M2. As implementações da M3 estão descritas tecnicamente nas seções seguintes, sem atribuição individual adicional não documentada.
 
 ---
 
 ## 2. Visão Geral e Contexto de Aplicação
 
-Em centros urbanos, aeroportos, shopping centers e campi universitários, a busca por vagas de estacionamento gera congestionamentos internos, aumento no consumo de combustível e emissão desnecessária de poluentes.
+Em centros urbanos, aeroportos, shopping centers e campi universitários, a busca por vagas de estacionamento pode gerar congestionamentos internos, aumento no consumo de combustível e emissão desnecessária de poluentes.
 
-O objetivo deste projeto é desenvolver e validar uma solução em **Python e OpenCV** capaz de determinar em tempo real se vagas individuais de estacionamento estão **livres (0)** ou **ocupadas (1)** a partir de imagens capturadas por câmeras fixas de monitoramento.
+O objetivo deste projeto é desenvolver e avaliar uma solução em **Python e OpenCV** capaz de classificar vagas individuais como **livres (0)** ou **ocupadas (1)** a partir de imagens capturadas por uma câmera fixa de monitoramento.
 
-A solução foca em técnicas clássicas e eficientes de Processamento Digital de Imagens:
-- **Pré-processamento:** Escala de cinza e suavização gaussiana (com equalização adaptativa CLAHE opcional).
-- **Segmentação:** Detecção de bordas pelo algoritmo de Canny.
-- **Morfologia Matemática:** Fechamento elíptico (para união de segmentos veiculares) e abertura (eliminação de ruído isolado).
-- **Análise de Componentes Conexos:** Rotulagem 8-conexa com descarte de componentes espúrios de pequena área.
-- **Extração de Descritores:** Comparação sistemática entre 5 atributos de imagem.
-- **Classificação:** Decisão por limiar ótimo calibrado experimentalmente.
+A solução utiliza técnicas clássicas de Processamento Digital de Imagens:
+
+- **Pré-processamento:** conversão para escala de cinza e suavização gaussiana.
+- **Segmentação:** detecção de bordas pelo algoritmo de Canny.
+- **Morfologia matemática:** fechamento e abertura para tratar segmentos e ruídos.
+- **Componentes conexos:** identificação e filtragem de regiões conectadas.
+- **Extração de características:** descritores estruturais, de cor e de textura.
+- **Classificação:** limiar experimental na baseline M2 e classificador baseado em centroides na M3.
+- **Avaliação:** métricas quantitativas e validação cruzada Leave-One-Image-Out (LOIO).
 
 ---
 
-## 3. Evolução Longitudinal do Projeto (M1 → M2)
+## 3. Evolução Longitudinal do Projeto (M1 → M2 → M3)
 
-Na **M1**, foi apresentada uma proposta inicial em Java propondo simultaneamente a localização automática das vagas e sua classificação. A devolutiva da M1 destacou a necessidade de focar o escopo, utilizar parâmetros fundamentados nas imagens e demonstrar viabilidade com código e dados reais.
+### M1 — Proposta inicial
 
-A equipe registrou a revisão detalhada em [`docs/revisao_m1_plano_m2.md`](docs/revisao_m1_plano_m2.md) e na proposta [`docs/PROPOSTA.md`](docs/PROPOSTA.md), implementando na **M2**:
+Na M1, foi apresentada uma proposta inicial em Java que previa a localização automática das vagas e sua classificação. A devolutiva da etapa destacou a necessidade de delimitar o escopo, fundamentar os parâmetros nas imagens e demonstrar a viabilidade com código e dados reais.
 
-1. **Linguagem & Ecossistema:** Transição de Java para **Python 3**, integrando OpenCV, NumPy, Matplotlib e Pytest.
-2. **Delimitação Geométrica Estável:** Coordenadas manuais precisas persistidas em formato JSON (`annotations/vagas.json`), isolando a classificação de ocupação contra ruídos externos (como a grama e veículos de outras fileiras).
-3. **Parâmetros Baseados em Dados:** Todos os parâmetros numéricos (filtros, limiares de Canny, raios morfológicos e limiares de decisão) foram obtidos através de experimentos empíricos com o dataset.
-4. **Validação Rigorosa:** Protocolo formal com Matriz de Confusão, Acurácia, Precisão, Revocação, Especificidade, F1-Score e validação cruzada *Leave-One-Image-Out* (LOIO).
-5. **Interface Gráfica e Pipeline:** Executável via interface interativa em Tkinter (`interface.py`) ou por scripts CLI desacoplados.
+A revisão foi registrada em [`docs/revisao_m1_plano_m2.md`](docs/revisao_m1_plano_m2.md) e na proposta [`docs/PROPOSTA.md`](docs/PROPOSTA.md).
+
+### M2 — Pipeline de processamento e baseline
+
+Na M2, o projeto passou a utilizar Python e OpenCV. As principais decisões foram:
+
+1. **Linguagem e ferramentas:** Python, OpenCV, NumPy, Matplotlib e pytest.
+2. **Delimitação das vagas:** coordenadas manuais armazenadas em `annotations/vagas.json`.
+3. **Rotulagem:** classes de referência registradas em `annotations/rotulos.csv`.
+4. **Pipeline de PDI:** escala de cinza, filtro gaussiano, Canny, morfologia e componentes conexos.
+5. **Descritores:** comparação de cinco atributos e seleção de `densidade_bordas`.
+6. **Baseline:** classificação por limiar, com avaliação por matriz de confusão, métricas e protocolo LOIO.
+7. **Interface e CLI:** execução por interface Tkinter ou por módulos de linha de comando.
+
+### M3 — Características de cor e textura e comparação por ablação
+
+A M3 ampliou a representação das vagas sem descartar a baseline congelada da M2. Foram implementadas características adicionais em HSV e GLCM, um classificador baseado em centroides e experimentos de ablação para comparar diferentes conjuntos de atributos.
+
+A avaliação utiliza o protocolo LOIO: em cada rodada, uma imagem inteira é separada para avaliação e as demais são utilizadas no treinamento. A normalização das características é calculada somente com os dados de treinamento da rodada.
 
 ---
 
 ## 4. Conjunto de Imagens e Dados
 
-O projeto utiliza o dataset acadêmico de referência **PKLot**:
+O projeto utiliza um subconjunto do dataset acadêmico **PKLot**:
+
 - **Referência:** DE ALMEIDA, P. R. L. et al. *PKLot – A robust dataset for parking lot classification*. Expert Systems with Applications, v. 42, n. 11, p. 4937–4949, 2015.
-- **Subconjunto:** Câmera fixa elevada da **PUCPR** (Curitiba/PR).
-- **Imagens disponíveis:** 5 imagens em alta resolução (1280 × 720 pixels, BGR sem compressão destrutiva):
-  - `3.png`: Estacionamento vazio com luz suave, utilizada como imagem de calibração geométrica de referência.
-  - `0.png`, `1.png`, `2.png`, `4.png`: Variação de iluminação direta, presença de sombras diagonais acentuadas e diferentes níveis de ocupação.
-- **Amostras avaliadas:** 6 vagas de uma mesma fileira (`vaga_01` a `vaga_06`), totalizando **30 amostras** ($5 \text{ imagens} \times 6 \text{ vagas}$).
-- **Ground Truth:** Rótulos manuais em [`annotations/rotulos.csv`](annotations/rotulos.csv), contendo **7 vagas ocupadas** e **23 vagas livres**.
+- **Subconjunto:** câmera fixa elevada da PUCPR, em Curitiba/PR.
+- **Imagens:** cinco imagens (`0.png` a `4.png`), com resolução de 1280 × 720 pixels.
+- **Regiões de interesse:** seis vagas de uma mesma fileira (`vaga_01` a `vaga_06`).
+- **Total:** 30 amostras (5 imagens × 6 vagas).
+- **Ground truth:** 7 vagas ocupadas e 23 vagas livres, conforme `annotations/rotulos.csv`.
+
+As coordenadas das regiões de interesse são armazenadas em `annotations/vagas.json`. A mesma divisão de imagens e amostras é utilizada para comparar os métodos nas avaliações descritas neste README.
 
 ---
 
-## 5. Pipeline de Processamento Digital de Imagens
+## 5. Pipeline de Processamento Digital de Imagens — M2
 
-O pipeline técnico implementado percorre um fluxo completo e reproduzível:
+O pipeline da baseline M2 segue este fluxo:
 
 ```mermaid
 flowchart LR
-    A["Imagem PKLot (1280x720)"] --> B["Recorte de ROIs (vagas.json)"]
-    B --> C["Escala de Cinza"]
-    C --> D["Suavização Gaussiana (5x5)"]
-    D --> E["Canny (50, 150)"]
-    E --> F["Morfologia (Fech. 5x5 + Aber. 3x3)"]
-    F --> G["Componentes Conexos (>= 20 px)"]
-    G --> H["Extração de Atributos"]
-    H --> I["Decisão: densidade_bordas >= 0.076"]
-    I --> J["Saída Visual e Tabelas"]
+    A["Imagem PKLot"] --> B["Recorte das ROIs"]
+    B --> C["Escala de cinza"]
+    C --> D["Filtro gaussiano 5x5"]
+    D --> E["Canny 50/150"]
+    E --> F["Fechamento 5x5 e abertura 3x3"]
+    F --> G["Componentes conexos"]
+    G --> H["Descritores"]
+    H --> I["Limiar de densidade de bordas"]
+    I --> J["Classe livre ou ocupada"]
 ```
 
-### Detalhamento das Etapas:
-1. **Recorte da Região de Interesse (ROI):** As coordenadas do JSON fatiam a submatriz da vaga preservando a resolução nativa.
-2. **Conversão para Tons de Cinza:** Conversão ponderada ITU-R BT.601 ($Y = 0.299R + 0.587G + 0.114B$).
-3. **Filtro Gaussiano ($5 \times 5$):** Convolução para atenuação de ruído de alta frequência sem desfocar bordas estruturais.
-4. **Detecção de Bordas Canny:** Gradiente direcional com limiares de histerese $T_{low} = 50$ e $T_{high} = 150$.
-5. **Morfologia Matemática:**
-   - **Fechamento ($5 \times 5$, elíptico):** Conecta bordas de contorno quebradas e vincos do veículo.
-   - **Abertura ($3 \times 3$, elíptico):** Elimina ruídos isolados remanescentes da textura do asfalto.
-6. **Análise de Componentes Conexos:** Rotulagem 8-conexa (`cv2.connectedComponentsWithStats`) descartando componentes com menos de 20 pixels.
-7. **Extração de Características:**
-   - `densidade_bordas`: Proporção de pixels de borda (Canny) sobre a área total da ROI. *(Atributo principal selecionado)*
-   - `area_mascara`: Proporção de pixels ativos após a morfologia.
-   - `desvio_padrao`: Desvio-padrão dos níveis de cinza da ROI.
-   - `maior_componente`: Área do maior componente conexo normalizada pela área da ROI.
-   - `num_componentes`: Quantidade de componentes conexos válidos na ROI.
-8. **Classificação por Limiar:** Se $\text{densidade\_bordas} \ge 0.076$, a vaga é considerada **ocupada (1)**; caso contrário, **livre (0)**.
+### 5.1 Etapas do processamento
 
-### 5.1 Pipeline congelado e baseline
+1. **Recorte da ROI:** as coordenadas armazenadas no JSON delimitam cada vaga.
+2. **Conversão para tons de cinza:** conversão da imagem para uma representação de intensidade.
+3. **Filtro gaussiano:** suavização com kernel 5 × 5.
+4. **Canny:** detecção de bordas com limiares 50 e 150.
+5. **Morfologia matemática:**
+   - Fechamento elíptico 5 × 5 para conectar segmentos próximos.
+   - Abertura elíptica 3 × 3 para reduzir ruídos isolados.
+6. **Componentes conexos:** conectividade 8 e descarte de componentes com área inferior a 20 pixels.
+7. **Extração dos cinco descritores M2:**
+   - `densidade_bordas`: proporção de pixels de borda na ROI.
+   - `area_mascara`: proporção de pixels ativos após a morfologia.
+   - `desvio_padrao`: desvio-padrão dos níveis de cinza.
+   - `maior_componente`: área do maior componente conexo normalizada pela área da ROI.
+   - `num_componentes`: quantidade de componentes conexos válidos.
+8. **Classificação:** quando `densidade_bordas >= 0.076`, a vaga é classificada como ocupada (1); caso contrário, como livre (0).
 
-A partir da M3, o pipeline de classificação por descritores está **congelado**: os parâmetros ficam registrados em [`config/baseline_congelado.json`](config/baseline_congelado.json) e são verificados por `tests/test_baseline_congelado.py`. A versão congelada está identificada pela tag `m2-baseline`.
+### 5.2 Baseline congelada
 
-- **Baseline:** `densidade_bordas >= limiar ⇒ ocupada`, com blur 5×5, Canny 50/150, fechamento 5×5, abertura 3×3 e área mínima 20 px.
-- **Calibração:** o limiar é escolhido somente nas imagens de ajuste e aplicado sem alteração nas imagens de avaliação.
-- **Comparação da M3:** o método final (fusão de bordas + cor HSV + textura) é comparado com esse baseline nas mesmas imagens e com as mesmas métricas.
-- **Interface:** `interface.py` é apenas um atalho para executar testes, pipeline e experimentos; não receberá novas funcionalidades.
+A partir da M3, a baseline M2 é mantida como referência fixa para comparação. Seus parâmetros estão registrados em `config/baseline_congelado.json` e são verificados por `tests/test_baseline_congelado.py`. A versão congelada é identificada pela tag `m2-baseline`.
+
+- **Regra:** `densidade_bordas >= limiar` indica vaga ocupada.
+- **Parâmetros do pipeline:** blur 5 × 5, Canny 50/150, fechamento 5 × 5, abertura 3 × 3 e área mínima de componente de 20 pixels.
+- **Avaliação:** na validação LOIO, o limiar é calibrado somente com as imagens de treinamento e aplicado à imagem separada para avaliação.
+- **Finalidade:** permitir uma comparação controlada entre a abordagem M2 e as configurações desenvolvidas na M3.
+
 ---
 
-## 6. Resultados Experimentais da M2
+## 6. Desenvolvimento da M3
 
-### 6.1 Matriz de Confusão (30 Amostras)
+A M3 acrescenta informações de cor e textura às características estruturais utilizadas na M2.
 
-Configuração padrão: `densidade_bordas >= 0.076`, Gaussian Blur $5 \times 5$, Canny 50/150, fechamento $5 \times 5$, abertura $3 \times 3$, área mínima 20 px.
+### 6.1 Características utilizadas
 
-| Condição Real \ Classificação Prevista | Prevista Ocupada (1) | Prevista Livre (0) | Total |
-|---|---|---|---|
-| **Real Ocupada (1)** | **VP = 6** | **FN = 1** | 7 |
-| **Real Livre (0)** | **FP = 0** | **VN = 23** | 23 |
-| **Total** | 6 | 24 | **30** |
+O conjunto M3 contém nove características:
 
-### 6.2 Indicadores Quantitativos Consolidados
-
-| Métrica | Valor Obtido | Descrição |
+| Grupo | Característica | Descrição |
 |---|---|---|
-| **Acurácia** | **96,7% (0.967)** | 29 acertos em 30 vagas analisadas |
-| **Precisão** | **100,0% (1.000)** | Nenhuma vaga livre foi incorretamente apontada como ocupada |
-| **Revocação (Recall)** | **85,7% (0.857)** | 6 das 7 vagas ocupadas foram detectadas |
-| **Especificidade** | **100,0% (1.000)** | Todas as 23 vagas livres foram identificadas corretamente |
-| **F1-Score** | **92,3% (0.923)** | Média harmônica entre Precisão e Revocação |
-| **Acurácia LOIO** | **93,3% (0.933)** | Validação cruzada *Leave-One-Image-Out* (sem viés de ajuste) |
-| **F1-Score LOIO** | **83,3% (0.833)** | Desempenho em imagem nunca vista na calibração |
+| Estrutural | `densidade_bordas` | Proporção de pixels de borda na região da vaga. |
+| Estrutural | `desvio_padrao` | Variação dos níveis de intensidade da região. |
+| Cor HSV | `hsv_media_saturacao` | Média da saturação no espaço HSV. |
+| Cor HSV | `hsv_desvio_saturacao` | Desvio-padrão da saturação no espaço HSV. |
+| Cor HSV | `hsv_media_valor` | Média do canal de valor no espaço HSV. |
+| Cor HSV | `hsv_desvio_valor` | Desvio-padrão do canal de valor no espaço HSV. |
+| Textura GLCM | `glcm_contraste` | Mede diferenças de intensidade entre pixels vizinhos. |
+| Textura GLCM | `glcm_homogeneidade` | Representa a proximidade dos elementos da matriz em relação à diagonal. |
+| Textura GLCM | `glcm_energia` | Representa a uniformidade da distribuição de níveis de cinza. |
 
-### 6.3 Desempenho por Imagem
+### 6.2 Classificador baseado em centroides
 
-| Imagem | Acertos | Acurácia Local | Condições Observadas |
-|---|---|---|---|
-| `0.png` | 6 / 6 | 100% | 1 veículo, sombra suave, asfalto limpo |
-| `1.png` | 6 / 6 | 100% | 3 veículos, forte reflexo do sol |
-| `2.png` | 5 / 6 | 83,3% | 3 veículos; veículo escuro na vaga 05 |
-| `3.png` | 6 / 6 | 100% | 100% livre (imagem de calibração) |
-| `4.png` | 6 / 6 | 100% | 100% livre, sombra diagonal pronunciada |
+O classificador M3 utiliza centroides das classes livre e ocupada. As características são normalizadas utilizando média e desvio-padrão calculados a partir do conjunto de treinamento da rodada. Em seguida, a amostra é comparada aos centroides por distância Euclidiana e associada à classe cujo centro está mais próximo.
 
-### 6.4 Comparação Entre Atributos de PDI
+Esse procedimento é repetido em cada rodada LOIO, evitando utilizar a imagem de avaliação no cálculo da normalização e dos centroides.
 
-| Atributo Avaliado | Limiar Ótimo | Acurácia Aparente | F1-Score | Erros | Acurácia LOIO | F1 LOIO |
-|---|---|---|---|---|---|---|
-| **`densidade_bordas`** | **0.0764** | **96.67%** | **0.9231** | **1** | **93.33%** | **0.8333** |
-| `area_mascara` | 0.1056 | 93.33% | 0.8571 | 2 | 90.00% | 0.7692 |
-| `desvio_padrao` | 43.514 | 90.00% | 0.8000 | 3 | 80.00% | 0.5714 |
-| `maior_componente` | 0.0839 | 90.00% | 0.7273 | 3 | 90.00% | 0.7273 |
-| `num_componentes` | 4.500 | 83.33% | 0.4444 | 5 | 76.67% | 0.2222 |
+### 6.3 Experimentos de ablação
 
-> **Gráficos gerados:** As figuras de separabilidade e dispersão estão disponíveis em [`data/experimentos/dispersao_caracteristicas.png`](data/experimentos/dispersao_caracteristicas.png) e [`data/experimentos/separacao_atributos.png`](data/experimentos/separacao_atributos.png).
+O módulo `experimentos_ablacao_m3.py` compara quatro configurações de atributos M3 com a baseline M2:
 
-### 6.5 Análise de Falhas e Casos Difíceis
-- **O único Falso Negativo (FN — Imagem `2.png`, Vaga `vaga_05`):** Um veículo de lataria escura estacionado sobre piso de asfalto escuro apresentou valor de `densidade_bordas` igual a **0.0226** (abaixo do limiar de 0.076). A baixa reflectância e a ausência de contraste de cor com o pavimento não geraram gradientes suficientes no Canny.
-- **Robustez contra Sombras (Imagem `4.png`, Vaga `vaga_01`):** Embora uma sombra forte corte a vaga vazia, o desvio padrão subiu para 32.01, mas a `densidade_bordas` manteve-se baixa (0.0196), provando que o gradiente de borda do Canny é muito mais robusto à variação de iluminação do que a intensidade pura dos pixels.
+| Configuração | Características utilizadas |
+|---|---|
+| `estrutural` | `densidade_bordas` e `desvio_padrao`. |
+| `estrutural_hsv` | Características estruturais e as quatro características HSV. |
+| `estrutural_glcm` | Características estruturais e as três características GLCM. |
+| `m3_completo` | Todas as nove características estruturais, HSV e GLCM. |
+
+O objetivo da ablação é observar como a inclusão de cada grupo de características afeta a classificação. Todas as configurações são avaliadas pelo mesmo protocolo LOIO e comparadas com a baseline M2.
+
+### 6.4 Organização dos módulos M3
+
+| Arquivo | Responsabilidade |
+|---|---|
+| `src/estacionamento/caracteristicas_m3.py` | Cálculo das características estruturais, HSV e GLCM. |
+| `src/estacionamento/classificador_m3.py` | Normalização e classificação baseada em centroides. |
+| `src/estacionamento/experimentos_m3.py` | Execução da avaliação M3 pelo protocolo LOIO e geração dos resultados. |
+| `src/estacionamento/experimentos_ablacao_m3.py` | Comparação das configurações de ablação e da baseline M2. |
+| `src/estacionamento/processamento.py` | Integração das operações e extração de características do projeto. |
 
 ---
 
-## 7. Estrutura do Repositório
+## 7. Resultados Experimentais da M2
+
+### 7.1 Resultado direto da baseline
+
+Na avaliação direta das 30 amostras, a configuração `densidade_bordas >= 0.076` obteve a seguinte matriz de confusão:
+
+| Condição real | Prevista ocupada | Prevista livre | Total |
+|---|---:|---:|---:|
+| Real ocupada | VP = 6 | FN = 1 | 7 |
+| Real livre | FP = 0 | VN = 23 | 23 |
+| **Total** | **6** | **24** | **30** |
+
+| Métrica | Resultado |
+|---|---:|
+| Acurácia | 96,7% |
+| Precisão | 100,0% |
+| Revocação | 85,7% |
+| Especificidade | 100,0% |
+| F1-Score | 92,3% |
+
+### 7.2 Validação LOIO da baseline
+
+Na avaliação LOIO da baseline, os resultados foram:
+
+- **Acurácia:** 93,33%.
+- **F1-Score:** 83,33%.
+- **Erros:** 2 de 30 amostras.
+
+Os resultados LOIO devem ser distinguidos da avaliação direta, pois o protocolo LOIO separa uma imagem inteira para avaliação em cada rodada.
+
+### 7.3 Comparação dos descritores M2
+
+A comparação experimental da M2 selecionou `densidade_bordas` como o descritor principal. Na avaliação aparente, ele obteve 96,67% de acurácia e F1 de 0,9231. Na avaliação LOIO, obteve 93,33% de acurácia e F1 de 0,8333.
+
+Os demais descritores avaliados foram `area_mascara`, `desvio_padrao`, `maior_componente` e `num_componentes`.
+
+### 7.4 Casos de erro e condições difíceis
+
+- **Falso negativo:** na imagem `2.png`, vaga `vaga_05`, um veículo escuro apresentou densidade de bordas de 0,0226, abaixo do limiar 0,076, e foi classificado como livre.
+- **Sombra:** na imagem `4.png`, vaga `vaga_01`, a região vazia apresentava sombra pronunciada. A densidade de bordas permaneceu baixa (0,0196), permitindo a classificação correta como livre.
+
+---
+
+## 8. Resultados Experimentais da M3 — Ablação LOIO
+
+Os resultados abaixo correspondem ao arquivo `metricas_ablacao.json`, gerado pelo experimento de ablação M3. O protocolo utilizou cinco imagens e 30 amostras, separando uma imagem inteira para avaliação em cada rodada.
+
+### 8.1 Comparação geral
+
+| Configuração | Acurácia | Precisão | Revocação | F1-Score | Erros | MAE da contagem por imagem |
+|---|---:|---:|---:|---:|---:|---:|
+| **Baseline M2** | **93,33%** | **100,00%** | 71,43% | **83,33%** | **2** | **0,4** |
+| Estrutural | 86,67% | 66,67% | 85,71% | 75,00% | 4 | 0,8 |
+| Estrutural + HSV | 83,33% | 60,00% | 85,71% | 70,59% | 5 | 1,0 |
+| **Estrutural + GLCM** | **90,00%** | 75,00% | **85,71%** | **80,00%** | **3** | **0,6** |
+| M3 completo | 86,67% | 66,67% | 85,71% | 75,00% | 4 | 0,8 |
+
+A MAE apresentada corresponde ao erro absoluto médio da contagem de vagas por imagem. Quanto menor o valor, menor a diferença média entre a quantidade real e a quantidade prevista de vagas ocupadas.
+
+### 8.2 Matrizes de confusão
+
+| Configuração | VP | FP | FN | VN |
+|---|---:|---:|---:|---:|
+| Baseline M2 | 5 | 0 | 2 | 23 |
+| Estrutural | 6 | 3 | 1 | 20 |
+| Estrutural + HSV | 6 | 4 | 1 | 19 |
+| Estrutural + GLCM | 6 | 2 | 1 | 21 |
+| M3 completo | 6 | 3 | 1 | 20 |
+
+### 8.3 Interpretação dos resultados
+
+A baseline M2 apresentou o melhor resultado geral, com 93,33% de acurácia, 100% de precisão, F1 de 83,33% e dois erros. Entre as configurações M3, a combinação estrutural + GLCM obteve o melhor resultado, com 90% de acurácia, F1 de 80% e três erros.
+
+As configurações M3 apresentaram revocação de 85,71%, superior aos 71,43% da baseline na avaliação LOIO. Isso significa que as configurações M3 identificaram seis das sete vagas ocupadas, enquanto a baseline identificou cinco. Entretanto, as configurações M3 também produziram falsos positivos, reduzindo a precisão.
+
+A inclusão das características HSV não melhorou o resultado neste conjunto de amostras. A configuração estrutural + HSV apresentou 83,33% de acurácia e cinco erros. A configuração completa também não superou a baseline. Portanto, os experimentos não demonstraram que a inclusão de todas as características M3 produz necessariamente uma classificação melhor.
+
+### 8.4 Análise dos erros por imagem
+
+- **Imagem `0.png`:** a configuração estrutural + HSV classificou incorretamente a vaga livre `vaga_03` como ocupada. As demais configurações avaliadas acertaram as vagas dessa imagem.
+- **Imagem `1.png`:** as vagas livres `vaga_02` e `vaga_03` foram classificadas incorretamente como ocupadas por todas as configurações M3. A vaga ocupada `vaga_05`, que foi um falso negativo da baseline, foi identificada pelas configurações M3. A vaga livre `vaga_06` foi um falso positivo nas configurações estrutural, estrutural + HSV e M3 completo; a baseline e a configuração estrutural + GLCM acertaram essa vaga.
+- **Imagem `2.png`:** a vaga ocupada `vaga_05` permaneceu como falso negativo em todas as configurações avaliadas.
+- **Imagens `3.png` e `4.png`:** todas as configurações classificaram corretamente as amostras.
+
+### 8.5 Conclusão da ablação
+
+A configuração estrutural + GLCM foi a alternativa M3 mais promissora entre as testadas, mas não superou a baseline M2 em acurácia, precisão, F1 ou quantidade de erros. A M3 aumentou a revocação, reduzindo falsos negativos, porém introduziu falsos positivos. Com o conjunto atual de 30 amostras, não é possível afirmar que a combinação de todas as características seja superior. Os resultados indicam a necessidade de ampliar e diversificar a base de imagens antes de generalizar as conclusões.
+
+---
+
+## 9. Estrutura do Repositório
+
+A estrutura abaixo destaca os arquivos e diretórios utilizados nas etapas M1, M2 e M3. Os diretórios de resultados são preenchidos pelos experimentos quando executados.
 
 ```text
 Estacionamento_Projeto/
-├── README.md                      # Síntese e guia técnico completo do projeto
-├── pytest.ini                     # Configuração padronizada para execução dos testes
-├── requirements.txt               # Dependências fixadas do projeto
-├── interface.py                   # Interface gráfica desktop em Tkinter
-├── Diagrama_Arquitetura_M1.md     # Diagrama conceitual da M1
-├── Diagrama_Arquitetura_M2.md     # Diagrama de arquitetura da M2
-├── Diagrama_Pipeline_M1.jpg       # Imagem do pipeline da M1
-├── Diagrama_Pipeline_M2.md        # Diagrama do pipeline da M2
+├── README.md
+├── pytest.ini
+├── requirements.txt
+├── interface.py
+├── Diagrama_Arquitetura_M1.md
+├── Diagrama_Arquitetura_M2.md
+├── Diagrama_Pipeline_M1.jpg
+├── Diagrama_Pipeline_M2.md
 ├── annotations/
-│   ├── vagas.json                 # Coordenadas geométricas das vagas delimitadas
-│   └── rotulos.csv                # Rótulos Ground Truth das 30 amostras
+│   ├── vagas.json
+│   └── rotulos.csv
+├── config/
+│   └── baseline_congelado.json
 ├── data/
-│   ├── experimentos/              # Tabelas CSV, relatórios e gráficos do experimentos.py
-│   └── results/                   # Imagens classificadas, mosaicos intermediários e métricas
+│   ├── experimentos/
+│   │   └── ablacao_m3/                 # Resultados da ablação M3
+│   └── results/                         # Saídas do pipeline
 ├── docs/
-│   ├── PROPOSTA.md                # Proposta técnica atualizada
-│   ├── revisao_m1_plano_m2.md     # Auditoria da devolutiva M1 e plano de ação M2
-│   └── relatorio_m2.md            # Relatório técnico completo da etapa M2
+│   ├── PROPOSTA.md
+│   ├── revisao_m1_plano_m2.md
+│   └── relatorio_m3.md                  # Relatório consolidado M2 + M3
 ├── images/
-│   ├── input/                     # Imagens originais de entrada do PKLot (0.png a 4.png)
-│   └── output/                    # Recortes individuais e imagem com delimitações
+│   ├── input/                           # Imagens PKLot (0.png a 4.png)
+│   └── output/                          # Recortes e imagens delimitadas
 ├── src/
 │   └── estacionamento/
 │       ├── __init__.py
-│       ├── __main__.py            # Validação e leitura rápida de imagem
-│       ├── leitor_imagens.py      # Carregamento e validação dimensional
-│       ├── delimitador_vagas.py   # Gerenciamento de coordenadas e extração de ROIs
-│       ├── anotar_vagas.py        # Ferramenta interativa de seleção de vagas
-│       ├── processar_vagas.py     # Script em lote para recortes e delimitações
-│       ├── rotular_vagas.py       # Ferramenta interativa de rotulagem manual
-│       ├── processamento.py       # Operações centrais de PDI e extração de descritores
-│       ├── pipeline.py            # Execução completa do pipeline e classificação
-│       └── experimentos.py        # Suíte de experimentos comparativos e LOIO
+│       ├── __main__.py
+│       ├── leitor_imagens.py
+│       ├── delimitador_vagas.py
+│       ├── anotar_vagas.py
+│       ├── processar_vagas.py
+│       ├── rotular_vagas.py
+│       ├── processamento.py
+│       ├── pipeline.py
+│       ├── experimentos.py
+│       ├── caracteristicas_m3.py
+│       ├── classificador_m3.py
+│       ├── experimentos_m3.py
+│       └── experimentos_ablacao_m3.py
 └── tests/
-    ├── test_leitor_imagens.py     # Testes do leitor e dimensões
-    ├── test_delimitador_vagas.py  # Testes de persistência JSON e recorte de ROIs
-    ├── test_processamento.py      # Testes de Canny, morfologia e componentes conexos
-    ├── test_pipeline.py           # Testes de argumentos, painéis e execução end-to-end
-    └── test_experimentos_e_metricas.py # Testes de matriz de confusão, métricas e LOIO
+    ├── test_leitor_imagens.py
+    ├── test_delimitador_vagas.py
+    ├── test_processamento.py
+    ├── test_pipeline.py
+    ├── test_experimentos_e_metricas.py
+    ├── test_baseline_congelado.py
+    ├── test_caracteristicas_m3.py
+    └── test_experimentos_ablacao_m3.py
 ```
 
 ---
 
-## 8. Instalação e Preparação do Ambiente
+## 10. Instalação e Preparação do Ambiente
 
 ### Requisitos
-- **Python 3.10 ou superior**
-- Sistema operacional: Linux, macOS ou Windows
 
-### 1. Clonar o repositório
+- Python 3.10 ou superior.
+- Git.
+- Sistema operacional Windows, Linux ou macOS.
+
+### 10.1 Clonar o repositório
+
 ```bash
 git clone https://github.com/duda-honorato/Estacionamento_Projeto.git
 cd Estacionamento_Projeto
 ```
 
-### 2. Criar e ativar o ambiente virtual
+### 10.2 Criar e ativar o ambiente virtual
 
-**No Linux / macOS:**
+**Windows — PowerShell:**
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+Se o PowerShell bloquear a ativação do ambiente, pode-se utilizar o Prompt de Comando:
+
+```cmd
+.venv\Scripts\activate.bat
+```
+
+**Linux / macOS:**
+
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-**No Windows (CMD / PowerShell):**
-```bash
-py -m venv .venv
-.venv\Scripts\activate
-```
+### 10.3 Instalar as dependências
 
-### 3. Instalar as dependências
 ```bash
+python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
 ---
 
-## 9. Instruções de Execução
+## 11. Instruções de Execução
 
-### Opção A — Interface Gráfica Interativa (Recomendado)
-A interface Tkinter reúne execução de testes, pipeline, experimentos e visualização de métricas:
+Todos os comandos desta seção devem ser executados a partir da **pasta raiz do repositório**, onde estão `README.md`, `pytest.ini` e `requirements.txt`.
+
+### 11.1 Executar a interface gráfica
 
 ```bash
 python interface.py
 ```
-*(No Windows, também é possível executar com `py interface.py`)*
 
-Recursos da Interface:
-- **Rodar testes:** Dispara a suíte de testes com `pytest` sem travar a interface.
-- **Processar todas as imagens:** Executa o pipeline com os parâmetros da tela e exibe as tabelas de métricas no log.
-- **Rodar experimentos:** Executa os 5 experimentos comparativos e gera as curvas de dispersão.
-- **Executar tudo:** Sequência automática completa (*testes → recortes → pipeline → experimentos*).
-- **Abrir pastas:** Atalhos para visualizar os resultados e recortes gerados.
+A interface Tkinter oferece acesso às funcionalidades disponibilizadas pelo projeto. A execução dos módulos pela linha de comando também é possível, conforme os exemplos a seguir.
 
----
-
-### Opção B — Execução dos Testes Automatizados
-Graças ao arquivo [`pytest.ini`](pytest.ini), basta executar:
+### 11.2 Executar os testes automatizados
 
 ```bash
 pytest -v
 ```
-*(49 testes automatizados cobrindo todos os módulos do projeto)*
+
+Na última execução registrada durante o desenvolvimento da M3, a suíte apresentou **63 testes aprovados**.
+
+### 11.3 Executar o pipeline da baseline M2
+
+```bash
+python -m estacionamento.pipeline --input images/input --annotations annotations/vagas.json --labels annotations/rotulos.csv --output data/results --atributo densidade_bordas --limiar 0.076
+```
+
+### 11.4 Executar os experimentos comparativos M2
+
+```bash
+python -m estacionamento.experimentos --input images/input --annotations annotations/vagas.json --labels annotations/rotulos.csv --output data/experimentos
+```
+
+### 11.5 Executar os experimentos M3
+
+```bash
+python -m estacionamento.experimentos_m3 --input images/input --annotations annotations/vagas.json --labels annotations/rotulos.csv --output data/experimentos/m3
+```
+
+Esse experimento executa a avaliação M3 pelo protocolo LOIO e gera os arquivos de características, previsões e métricas correspondentes.
+
+### 11.6 Executar a ablação M3
+
+```bash
+python -m estacionamento.experimentos_ablacao_m3 --input images/input --annotations annotations/vagas.json --labels annotations/rotulos.csv --output data/experimentos/ablacao_m3
+```
+
+O experimento compara a baseline M2 com as quatro configurações M3 (`estrutural`, `estrutural_hsv`, `estrutural_glcm` e `m3_completo`).
+
+O arquivo principal de métricas é:
+
+```text
+data/experimentos/ablacao_m3/metricas_ablacao.json
+```
+
+Para consultar o resultado no PowerShell:
+
+```powershell
+Get-Content .\data\experimentos\ablacao_m3\metricas_ablacao.json
+```
+
+### 11.7 Gerar recortes e imagens delimitadas
+
+```bash
+python -m estacionamento.processar_vagas --input images/input --annotations annotations/vagas.json --output images/output
+```
+
+### 11.8 Delimitar novas vagas
+
+Exemplo de execução da ferramenta interativa de anotação:
+
+```bash
+python -m estacionamento.anotar_vagas --input images/input/3.png --annotations annotations/vagas.json --output images/output --quantidade 6
+```
 
 ---
 
-### Opção C — Linha de Comando (CLI)
+## 12. Saídas Geradas pelo Projeto
 
-#### 1. Executar o Pipeline Completo de Classificação
-```bash
-python -m estacionamento.pipeline \
-  --input images/input \
-  --annotations annotations/vagas.json \
-  --labels annotations/rotulos.csv \
-  --output data/results \
-  --atributo densidade_bordas \
-  --limiar 0.076
-```
+Os arquivos gerados dependem do módulo executado e do diretório informado em `--output`.
 
-#### 2. Executar os Experimentos Comparativos
-```bash
-python -m estacionamento.experimentos \
-  --input images/input \
-  --annotations annotations/vagas.json \
-  --labels annotations/rotulos.csv \
-  --output data/experimentos
-```
+### 12.1 Saídas do pipeline M2
 
-#### 3. Gerar Recortes e Imagens Delimitadas
-```bash
-python -m estacionamento.processar_vagas \
-  --input images/input \
-  --annotations annotations/vagas.json \
-  --output images/output
-```
+Em `data/results/`, o pipeline pode gerar:
 
-#### 4. Delimitar Novas Vagas (Interativo no OpenCV)
-```bash
-python -m estacionamento.anotar_vagas \
-  --input images/input/3.png \
-  --annotations annotations/vagas.json \
-  --output images/output \
-  --quantidade 6
-```
+- `caracteristicas.csv`: atributos calculados por vaga, rótulo real e classe prevista.
+- `parametros.json`: parâmetros utilizados na execução.
+- Imagens classificadas: imagens de entrada anotadas com a classificação das vagas.
+- `intermediarias/`: imagens das etapas intermediárias do processamento.
+- `metricas.txt`: matriz de confusão e métricas da avaliação.
+
+### 12.2 Saídas dos experimentos M3
+
+Os experimentos M3 registram os dados utilizados na avaliação, as previsões e as métricas calculadas. O diretório exato depende do caminho passado ao argumento `--output`.
+
+### 12.3 Saídas da ablação M3
+
+Em `data/experimentos/ablacao_m3/`, são armazenados os resultados da comparação entre a baseline e as configurações M3. O arquivo `metricas_ablacao.json` reúne as métricas consolidadas utilizadas na tabela deste README.
 
 ---
 
-## 10. Saídas Geradas pelo Projeto
+## 13. Limitações Conhecidas e Trabalhos Futuros
 
-Ao executar o pipeline, os seguintes artefatos são gravados em `data/results/`:
-- `caracteristicas.csv`: Tabela com todos os 5 atributos calculados para cada vaga, rótulo real e classe prevista.
-- `parametros.json`: Registro fiel de todos os hiperparâmetros utilizados na execução.
-- `<imagem>_classificada.png`: Imagem original anotada com caixas **verdes (livre)** e **vermelhas (ocupada)**.
-- `intermediarias/<imagem>_<vaga>_etapas.png`: Mosaico lado a lado exibindo a ROI colorida, escala de cinza, bordas de Canny, resultado morfológico e mapa de componentes conexos coloridos.
-- `metricas.txt`: Matriz de confusão, métricas quantitativas, acertos por imagem e lista detalhada de eventuais erros.
+- **Quantidade de amostras:** a avaliação utiliza cinco imagens e 30 amostras. Os resultados são válidos para o conjunto experimental utilizado, mas não permitem afirmar desempenho equivalente em qualquer estacionamento.
+- **Veículos escuros sobre asfalto escuro:** o baixo contraste pode dificultar a identificação por bordas e permaneceu como caso de erro na vaga `vaga_05` da imagem `2.png`.
+- **Falsos positivos na M3:** as características adicionais aumentaram a revocação, mas algumas configurações também classificaram vagas livres como ocupadas.
+- **Variação de iluminação:** sombras e reflexos podem alterar as características de cor, intensidade e textura.
+- **Câmera fixa:** as coordenadas das ROIs dependem do enquadramento da câmera. Um deslocamento exige revisar as delimitações.
+- **Oclusões e enquadramento:** árvores, postes, veículos parcialmente visíveis ou veículos fora das delimitações podem afetar a classificação.
 
----
-
-## 11. Limitações Conhecidas e Riscos Técnicos
-
-- **Contraste de veículos escuros com asfalto:** Carros pretos ou cinza-chumbo sob iluminação uniforme geram poucas bordas de Canny, podendo causar falsos negativos se analisados apenas por densidade de bordas.
-- **Variações extremas de iluminação:** Sombras densas que cubram parcialmente a vaga podem gerar bordas lineares no asfalto.
-- **Dependência de câmera estática:** Coordenadas fixas exigem que a câmera não sofra deslocamentos ou vibrações intensas de vento.
-- **Oclusão e enquadramento:** Veículos estacionados fora das demarcações ou oclusões parciais por árvores ou postes.
+Como continuidade, recomenda-se ampliar o conjunto de imagens, incluir condições ambientais mais variadas e repetir a avaliação com mais amostras. Também é possível investigar outros descritores e classificadores, mantendo uma separação rigorosa entre treinamento e avaliação.
 
 ---
 
-## 12. Plano de Continuidade para a Etapa M3
+## 14. Vídeos do Projeto
 
-Para a etapa final (**M3**), o grupo planejou as seguintes ações concretas:
+- **M1 — Apresentação da proposta:** [https://youtu.be/5l5vSYWoiJw](https://youtu.be/5l5vSYWoiJw)
+- **M2 — Demonstração da implementação e resultados:** [https://youtu.be/Jp9i_GVVrVQ](https://youtu.be/Jp9i_GVVrVQ)
+- **M3 — Apresentação final:** 
 
-| Tarefa | Responsável | Prazo | Evidência de Conclusão |
+---
+
+## 15. Uso Ético e Declarado de Inteligência Artificial Generativa
+
+Conforme determinado nas diretrizes da disciplina, declara-se com transparência o uso de ferramentas de IA generativa no desenvolvimento do projeto:
+
+| Ferramenta | Finalidade | Material produzido ou modificado | Procedimento de verificação |
 |---|---|---|---|
-| **Ampliação do Dataset:** Inclusão de imagens adicionais do PKLot em diferentes climas (chuva, nublado, sol pleno). | João Matheus | 10/11/2026 | Imagens e ground truth expandidos no repositório |
-| **Fusão Multivariada de Características:** Combinação de bordas Canny com canais de cor (HSV) e descritores de textura (GLCM / LBP). | Maria Eduarda | 17/11/2026 | Script de extração e análise de ganho de informação |
-| **Consolidação de Relatório Final e Vídeo da M3:** Redação do relatório M3 e gravação da apresentação final. | Todos | 10/12/2026 | `docs/relatorio_m3.md` e vídeo final no YouTube |
+| **Google Antigravity / Claude 3.5 Sonnet / Gemini** | Discussão de alternativas de PDI, auxílio na estruturação de testes unitários parametrizados e revisão de documentação Markdown. | Arquitetura dos arquivos de teste em `tests/`, formatação de tabelas Markdown e sugestões para a interface Tkinter. | A lógica foi inspecionada, revisada e validada em ambiente local por meio da execução dos 63 testes com `pytest` e dos scripts CLI. |
 
 ---
 
-## 13. Vídeos do Projeto
-
-- **Vídeo da Etapa M1 (Apresentação da Proposta):**  
-  [https://youtu.be/5l5vSYWoiJw](https://youtu.be/5l5vSYWoiJw)
-- **Vídeo da Etapa M2 (Demonstração da Implementação e Resultados):**  
-  [https://youtu.be/Jp9i_GVVrVQ](https://youtu.be/Jp9i_GVVrVQ)
-  
-  *Roteiro da apresentação: Evolução desde a M1, demonstração da interface gráfica, execução dos 46 testes com pytest, inspeção dos recortes e saídas intermediárias, análise dos gráficos de experimentos e discussão do plano para M3.*
-
----
-
-## 14. Uso Ético e Declarado de Inteligência Artificial Generativa
-
-Conforme determinado nas diretrizes da disciplina, declara-se com transparência o uso de modelos de linguagem:
-
-| Ferramenta | Finalidade | Material Produzido ou Modificado | Procedimento de Verificação |
-|---|---|---|---|
-| Claude (Anthropic) | Apoio na estruturação da suíte de testes unitários (`pytest`) e organização de tabelas em Markdown. | Arquivos `tests/test_*.py` e seções do `README.md`. | Todos os testes foram executados localmente e revisados pelos integrantes. |
-| Gemini (Google) | Sugestões de layout da interface gráfica Tkinter e formatação do relatório. | `interface.py` (layout) e formatação do `relatorio_m2.md`. | Interface testada manualmente e texto revisado pela equipe. |
-
----
-
-## 15. Referências Bibliográficas
+## 16. Referências Bibliográficas
 
 1. CANNY, J. A computational approach to edge detection. **IEEE Transactions on Pattern Analysis and Machine Intelligence**, v. PAMI-8, n. 6, p. 679–698, 1986.
 2. DE ALMEIDA, P. R. L.; OLIVEIRA, L. S.; BRITTO JR., A. S.; SILVA JR., E. J.; KOERICH, A. L. PKLot – A robust dataset for parking lot classification. **Expert Systems with Applications**, v. 42, n. 11, p. 4937–4949, 2015.
 3. GONZALEZ, R. C.; WOODS, R. E. **Processamento Digital de Imagens**. 3. ed. São Paulo: Pearson Prentice Hall, 2010.
-4. OPENCV. **OpenCV Documentation**. Disponível em: <https://docs.opencv.org/>. Acesso em: out. 2026.
-5. ZUIDERVELD, K. Contrast limited adaptive histogram equalization. In: HECKBERT, P. (Ed.). **Graphics Gems IV**. San Diego: Academic Press, 1994. p. 474–485.
+4. OPENCV. **OpenCV Documentation**. Disponível em: <https://docs.opencv.org/>.
+5. HARALICK, R. M.; SHANMUGAM, K.; DINSTEIN, I. Textural features for image classification. **IEEE Transactions on Systems, Man, and Cybernetics**, v. SMC-3, n. 6, p. 610–621, 1973.
+6. ZUIDERVELD, K. Contrast limited adaptive histogram equalization. In: HECKBERT, P. (Ed.). **Graphics Gems IV**. San Diego: Academic Press, 1994. p. 474–485.

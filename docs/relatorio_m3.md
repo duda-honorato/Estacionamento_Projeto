@@ -1,0 +1,508 @@
+# Relatório Técnico Final — Etapas M2 e M3
+
+## Detecção de Vagas Disponíveis em Estacionamentos por Processamento Digital de Imagens
+
+**Disciplina:** Processamento de Imagens (2026-02)
+
+**Equipe:**
+- João Matheus de Oliveira Vieira
+- Maria Eduarda de Melo Honorato
+- Scheila Carolini da Silva Ceresa
+
+**Repositório:** [Estacionamento_Projeto](https://github.com/duda-honorato/Estacionamento_Projeto.git)
+
+**Vídeo de apresentação M1:** https://youtu.be/5l5vSYWoiJw  
+**Vídeo de demonstração M2:** https://youtu.be/Jp9i_GVVrVQ  
+**Vídeo de demonstração M3:** [Adicionar link do vídeo, quando disponível]
+
+---
+
+## 1. Introdução
+
+A identificação de vagas disponíveis em estacionamentos pode ser realizada por meio de técnicas de Processamento Digital de Imagens (PDI). Câmeras fixas permitem analisar as regiões correspondentes às vagas e identificar se estão livres ou ocupadas.
+
+O projeto tem como objetivo desenvolver uma solução em Python e OpenCV para classificar vagas de estacionamento previamente delimitadas, utilizando características extraídas das imagens e métodos de classificação.
+
+O desenvolvimento foi dividido em etapas. Na M2, foi implementado um pipeline de processamento de imagens com classificação baseada principalmente na densidade de bordas. Na M3, o projeto foi ampliado com a extração de características de cor e textura, um classificador multivariado baseado em centroides e novos experimentos para comparar diferentes combinações de atributos.
+
+A pergunta central do projeto é:
+
+*Como utilizar técnicas de Processamento Digital de Imagens para classificar vagas de estacionamento como livres ou ocupadas a partir de imagens capturadas por câmeras fixas?*
+
+### 1.1 Objetivo geral
+
+Desenvolver e avaliar uma solução de Processamento Digital de Imagens capaz de identificar vagas livres e ocupadas, utilizando técnicas de segmentação, extração de características visuais e classificação.
+
+### 1.2 Objetivos específicos
+
+- Delimitar regiões de interesse (ROIs) correspondentes às vagas.
+- Implementar um pipeline de pré-processamento e segmentação de imagens.
+- Extrair características visuais relacionadas a bordas, intensidade, cor e textura.
+- Implementar e comparar métodos de classificação.
+- Avaliar os resultados por meio de métricas quantitativas e validação cruzada.
+- Investigar os erros e as limitações da solução.
+- Manter o código organizado, testável e documentado.
+
+---
+
+## 2. Evolução do Projeto: M1, M2 e M3
+
+Na primeira etapa, o projeto foi proposto para identificar vagas disponíveis em estacionamentos. Após a avaliação da M1, o escopo foi ajustado para concentrar o desenvolvimento na classificação de vagas previamente delimitadas.
+
+Na M2, foi implementado um pipeline de PDI utilizando conversão para escala de cinza, suavização Gaussiana, detecção de bordas com Canny, operações morfológicas e extração de atributos. A classificação foi realizada por meio de um limiar aplicado à densidade de bordas.
+
+Na M3, o projeto avançou para uma abordagem multivariada. Foram adicionadas características de cor no espaço HSV e características de textura calculadas por meio da matriz de coocorrência de níveis de cinza (GLCM). Também foi implementado um classificador baseado em centroides, permitindo avaliar combinações diferentes de atributos.
+
+A M3 também incluiu experimentos de ablação, com o objetivo de verificar a contribuição das características estruturais, de cor e de textura para a classificação.
+
+---
+
+## 3. Dados e Protocolo Experimental
+
+### 3.1 Conjunto de dados
+
+O projeto utiliza imagens do dataset acadêmico PKLot, especificamente do subconjunto da PUCPR, em Curitiba.
+
+O conjunto experimental utilizado nas avaliações descritas neste relatório contém:
+
+- 5 imagens de entrada: `0.png`, `1.png`, `2.png`, `3.png` e `4.png`.
+- Resolução de 1280 × 720 pixels.
+- 6 regiões de interesse por imagem.
+- 30 amostras no total.
+- 7 vagas ocupadas e 23 vagas livres.
+
+As coordenadas das vagas são armazenadas em `annotations/vagas.json`, enquanto os rótulos de referência estão registrados em `annotations/rotulos.csv`.
+
+As vagas foram delimitadas manualmente sobre uma imagem de referência. Dessa forma, o projeto concentra sua avaliação na classificação das regiões selecionadas, e não na detecção automática das coordenadas das vagas.
+
+### 3.2 Protocolo Leave-One-Image-Out (LOIO)
+
+Para avaliar a capacidade de classificação em imagens que não participaram do treinamento, foi utilizado o protocolo *Leave-One-Image-Out* (LOIO).
+
+O procedimento funciona da seguinte maneira:
+
+1. Uma das cinco imagens é separada para avaliação.
+2. As amostras das outras quatro imagens são utilizadas para treinamento ou calibração.
+3. O modelo treinado realiza as previsões para as vagas da imagem separada.
+4. O procedimento é repetido até que todas as cinco imagens tenham sido utilizadas como conjunto de avaliação.
+
+Na M3, a normalização das características e o treinamento dos centroides são realizados somente com as amostras de treinamento de cada rodada. Isso evita utilizar informações da imagem de avaliação durante o ajuste do classificador.
+
+Como o conjunto possui apenas cinco imagens e trinta amostras, os resultados devem ser interpretados como uma avaliação experimental exploratória. Eles não comprovam, por si só, a generalização para outras câmeras, estacionamentos ou condições de captura.
+
+---
+
+## 4. Desenvolvimento da M2
+
+### 4.1 Pipeline de processamento
+
+Na M2, foi desenvolvido um pipeline responsável por processar as regiões de interesse e gerar características utilizadas na classificação das vagas.
+
+O fluxo implementado foi:
+
+1. Leitura da imagem.
+2. Extração das regiões de interesse (ROIs).
+3. Conversão da imagem para escala de cinza.
+4. Suavização Gaussiana com kernel 5 × 5.
+5. Detecção de bordas pelo algoritmo Canny, com limiares 50 e 150.
+6. Aplicação de fechamento morfológico com kernel elíptico 5 × 5.
+7. Aplicação de abertura morfológica com kernel elíptico 3 × 3.
+8. Análise de componentes conexos, utilizando conectividade 8 e área mínima de 20 pixels.
+9. Extração dos atributos visuais.
+10. Classificação das vagas por meio de um limiar.
+
+### 4.2 Características extraídas na M2
+
+Foram implementados cinco descritores:
+
+- `desvio_padrao`: mede a variação dos níveis de intensidade dos pixels.
+- `densidade_bordas`: representa a proporção de pixels identificados como bordas na ROI.
+- `area_mascara`: representa a proporção de pixels brancos na máscara binária.
+- `maior_componente`: representa a área do maior componente conexo, normalizada pela área da ROI.
+- `num_componentes`: indica a quantidade de componentes conexos válidos.
+
+O atributo `densidade_bordas` apresentou o melhor resultado na comparação realizada na M2.
+
+### 4.3 Regra de classificação
+
+A classificação principal da M2 utiliza o limiar 0,076 aplicado à densidade de bordas:
+
+\[
+\hat{y} =
+\begin{cases}
+1, & \text{se densidade\_bordas} \geq 0{,}076\\
+0, & \text{se densidade\_bordas} < 0{,}076
+\end{cases}
+\]
+
+Nesse caso, o valor 1 representa uma vaga ocupada e o valor 0 representa uma vaga livre.
+
+### 4.4 Experimentos da M2
+
+Foram realizados cinco experimentos controlados:
+
+1. Comparação entre os cinco atributos extraídos.
+2. Avaliação dos limiares de Canny e dos tamanhos do filtro Gaussiano.
+3. Análise do efeito do CLAHE.
+4. Comparação de configurações dos kernels morfológicos.
+5. Avaliação da área mínima utilizada na filtragem de componentes conexos.
+
+Na avaliação direta das 30 amostras, a configuração baseada em `densidade_bordas` apresentou 96,7% de acurácia, com seis verdadeiros positivos, um falso negativo, nenhum falso positivo e 23 verdadeiros negativos.
+
+Na avaliação LOIO, o atributo apresentou 93,33% de acurácia e F1-Score de 0,8333.
+
+### 4.5 Limitações identificadas na M2
+
+O principal erro identificado ocorreu na imagem `2.png`, na vaga `vaga_05`, ocupada por um veículo escuro. A densidade de bordas calculada foi 0,0226, abaixo do limiar de classificação, fazendo com que a vaga fosse identificada incorretamente como livre.
+
+Também foi analisada a imagem `4.png`, na qual uma vaga livre apresentava uma sombra diagonal. Nesse caso, o desvio padrão aumentou, mas a densidade de bordas permaneceu baixa, permitindo a classificação correta.
+
+Essas situações motivaram a investigação de características adicionais na M3, principalmente atributos de cor e textura.
+
+---
+
+## 5. Desenvolvimento da M3
+
+### 5.1 Objetivo da M3
+
+A M3 teve como objetivo ampliar a representação visual das vagas, deixando de depender exclusivamente de uma característica relacionada à quantidade de bordas.
+
+A proposta foi combinar informações estruturais, de cor e de textura para verificar se diferentes características poderiam melhorar a identificação de veículos em situações nas quais a densidade de bordas não fosse suficiente.
+
+Para isso, foram implementados módulos específicos para extração de características, classificação por centroides, avaliação LOIO e experimentos de ablação.
+
+### 5.2 Extração de características adicionais
+
+O módulo `src/estacionamento/caracteristicas_m3.py` implementa a extração das características adicionais utilizadas na M3.
+
+Ao todo, foram utilizadas nove características:
+
+**Características estruturais:**
+
+- `densidade_bordas`: proporção de pixels identificados como bordas.
+- `desvio_padrao`: variação dos níveis de intensidade da imagem.
+
+**Características de cor — HSV:**
+
+- `hsv_media_saturacao`: média do canal de saturação.
+- `hsv_desvio_saturacao`: desvio padrão do canal de saturação.
+- `hsv_media_valor`: média do canal de valor.
+- `hsv_desvio_valor`: desvio padrão do canal de valor.
+
+O espaço HSV representa a cor por componentes de matiz, saturação e valor. Na M3, foram utilizadas características de saturação e valor para representar diferenças de aparência e intensidade nas regiões das vagas.
+
+**Características de textura — GLCM:**
+
+- `glcm_contraste`: representa diferenças de intensidade entre pixels vizinhos.
+- `glcm_homogeneidade`: representa a proximidade dos valores de intensidade na matriz de coocorrência.
+- `glcm_energia`: representa a uniformidade da distribuição de valores da matriz.
+
+A GLCM (*Gray-Level Co-occurrence Matrix*) é utilizada para representar propriedades de textura de uma imagem por meio da relação entre níveis de cinza de pixels vizinhos.
+
+A combinação dessas características permite analisar informações que não são representadas diretamente pela quantidade de bordas.
+
+### 5.3 Classificador baseado em centroides
+
+O módulo `src/estacionamento/classificador_m3.py` implementa o classificador baseado em centroides.
+
+O método utiliza as características extraídas das imagens para representar cada amostra em um espaço multidimensional.
+
+O funcionamento pode ser resumido em quatro etapas:
+
+1. As características das amostras de treinamento são organizadas em vetores.
+2. Os valores são normalizados utilizando a média e o desvio padrão calculados no conjunto de treinamento.
+3. São calculados os centroides das classes livre e ocupada.
+4. Cada amostra de avaliação é associada à classe cujo centroide apresenta a menor distância euclidiana.
+
+A distância euclidiana entre uma amostra \(x\) e um centroide \(c\), considerando \(n\) características, é calculada por:
+
+\[
+d(x,c)=\sqrt{\sum_{i=1}^{n}(x_i-c_i)^2}
+\]
+
+A previsão é realizada escolhendo o centroide com menor distância:
+
+\[
+\hat{y}=\arg\min_{c \in \{c_{\text{livre}},c_{\text{ocupada}}\}}d(x,c)
+\]
+
+A normalização é importante porque as características possuem escalas diferentes. Por exemplo, a densidade de bordas apresenta valores proporcionais, enquanto o desvio padrão possui outra escala numérica.
+
+Na validação LOIO, a média e o desvio padrão utilizados na normalização são calculados somente com as amostras de treinamento de cada rodada.
+
+### 5.4 Experimento LOIO da M3
+
+O módulo `src/estacionamento/experimentos_m3.py` executa a avaliação do classificador utilizando o protocolo LOIO.
+
+Em cada rodada, uma imagem é separada para avaliação e as outras quatro são utilizadas para treinamento.
+
+O experimento gera arquivos com informações sobre:
+
+- Características extraídas das amostras.
+- Previsões realizadas pelo classificador.
+- Quantidade de vagas livres e ocupadas por imagem.
+- Métricas de avaliação.
+- Configurações utilizadas na execução.
+
+Além do classificador da M3, o experimento mantém uma comparação com o baseline da M2, permitindo avaliar as duas abordagens sob o mesmo protocolo.
+
+### 5.5 Experimentos de ablação
+
+O módulo `src/estacionamento/experimentos_ablacao_m3.py` foi desenvolvido para comparar diferentes combinações de características.
+
+O experimento de ablação permite verificar o comportamento do classificador quando determinados grupos de atributos são adicionados ou retirados.
+
+Foram avaliadas quatro configurações:
+
+| Configuração | Características utilizadas |
+|---|---|
+| `estrutural` | Densidade de bordas e desvio padrão |
+| `estrutural_hsv` | Características estruturais e quatro características HSV |
+| `estrutural_glcm` | Características estruturais e três características GLCM |
+| `m3_completo` | Todas as nove características |
+
+Todas as configurações foram avaliadas utilizando o mesmo protocolo LOIO, permitindo uma comparação entre os resultados.
+
+O baseline M2 também foi incluído como referência.
+
+---
+
+## 6. Resultados Experimentais da M3
+
+### 6.1 Comparação geral
+
+A avaliação de ablação foi realizada com cinco imagens e trinta amostras, utilizando o protocolo LOIO.
+
+Os resultados obtidos foram:
+
+| Configuração | Acurácia | Precisão | Revocação | F1-Score | Erros | MAE de contagem |
+|---|---:|---:|---:|---:|---:|---:|
+| Baseline M2 | **93,33%** | **100,00%** | 71,43% | **0,8333** | **2** | **0,4** |
+| Estrutural | 86,67% | 66,67% | 85,71% | 0,7500 | 4 | 0,8 |
+| Estrutural + HSV | 83,33% | 60,00% | 85,71% | 0,7059 | 5 | 1,0 |
+| Estrutural + GLCM | 90,00% | 75,00% | **85,71%** | 0,8000 | 3 | 0,6 |
+| M3 completo | 86,67% | 66,67% | 85,71% | 0,7500 | 4 | 0,8 |
+
+A MAE de contagem representa o erro absoluto médio na quantidade de vagas ocupadas previstas por imagem.
+
+### 6.2 Matrizes de confusão
+
+Considerando a classe ocupada como positiva, os resultados das matrizes de confusão foram:
+
+| Configuração | VP | FP | FN | VN |
+|---|---:|---:|---:|---:|
+| Baseline M2 | 5 | 0 | 2 | 23 |
+| Estrutural | 6 | 3 | 1 | 20 |
+| Estrutural + HSV | 6 | 4 | 1 | 19 |
+| Estrutural + GLCM | 6 | 2 | 1 | 21 |
+| M3 completo | 6 | 3 | 1 | 20 |
+
+Onde:
+
+- **VP:** vagas ocupadas corretamente identificadas como ocupadas.
+- **FP:** vagas livres identificadas incorretamente como ocupadas.
+- **FN:** vagas ocupadas identificadas incorretamente como livres.
+- **VN:** vagas livres corretamente identificadas como livres.
+
+### 6.3 Análise dos resultados
+
+O baseline da M2 apresentou o melhor resultado geral, alcançando 93,33% de acurácia, precisão de 100% e F1-Score de 0,8333.
+
+Entre as configurações da M3, a combinação estrutural + GLCM apresentou o melhor desempenho, com 90% de acurácia e F1-Score de 0,8000.
+
+Um resultado importante foi o aumento da revocação nas configurações da M3. Enquanto o baseline M2 identificou corretamente cinco das sete vagas ocupadas, as configurações da M3 identificaram seis das sete.
+
+Entretanto, esse aumento veio acompanhado de mais falsos positivos. Ou seja, algumas vagas livres passaram a ser classificadas incorretamente como ocupadas.
+
+A configuração estrutural + HSV apresentou o pior resultado entre as configurações avaliadas, com 83,33% de acurácia e cinco erros. Isso indica que a inclusão das características HSV, na forma utilizada neste experimento, não trouxe melhoria para a classificação.
+
+A configuração estrutural + GLCM apresentou o melhor resultado entre as alternativas da M3. Ela teve menos falsos positivos do que as outras configurações da M3 e manteve a maior revocação alcançada pelo classificador.
+
+A utilização de todas as nove características também não produziu uma melhoria em relação à configuração estrutural + GLCM. Portanto, adicionar mais características não significa necessariamente obter uma classificação melhor.
+
+### 6.4 Análise dos erros
+
+A análise das previsões permitiu identificar alguns comportamentos importantes:
+
+- Na imagem `0.png`, a configuração estrutural + HSV apresentou um falso positivo na vaga `vaga_03`.
+- Na imagem `1.png`, as vagas `vaga_02` e `vaga_03`, que estavam livres, foram classificadas incorretamente como ocupadas por todas as configurações da M3.
+- Na mesma imagem, a vaga `vaga_05`, ocupada, foi identificada incorretamente pelo baseline M2, mas corretamente pelas configurações da M3.
+- Na imagem `1.png`, a vaga `vaga_06` também apresentou falso positivo nas configurações estrutural, estrutural + HSV e M3 completo.
+- Na imagem `2.png`, a vaga `vaga_05`, ocupada por um veículo escuro, continuou sendo classificada incorretamente como livre por todas as configurações.
+- Nas imagens `3.png` e `4.png`, todas as configurações avaliadas realizaram as classificações corretamente.
+
+Esses resultados mostram que a M3 conseguiu corrigir alguns casos que apresentavam dificuldade para o baseline, mas também introduziu novos erros em vagas livres.
+
+---
+
+## 7. Comparação entre M2 e M3
+
+A comparação entre as etapas deve considerar os resultados obtidos pelo mesmo protocolo experimental.
+
+Na M2, a avaliação direta das trinta amostras apresentou 96,7% de acurácia. Entretanto, para comparar M2 e M3 de maneira equivalente, deve-se utilizar o resultado LOIO do baseline M2, que foi de 93,33%.
+
+| Critério | M2 — Baseline | M3 — Melhor configuração |
+|---|---|---|
+| Método | Classificação por limiar | Classificação por centroides |
+| Características | Densidade de bordas | Estruturais + GLCM |
+| Acurácia LOIO | **93,33%** | 90,00% |
+| Precisão | **100,00%** | 75,00% |
+| Revocação | 71,43% | **85,71%** |
+| F1-Score | **0,8333** | 0,8000 |
+| Quantidade de erros | **2** | 3 |
+| MAE de contagem | **0,4** | 0,6 |
+
+A comparação demonstra que a M2 continuou apresentando o melhor desempenho geral nas métricas de acurácia, precisão, F1-Score, quantidade de erros e MAE de contagem.
+
+Por outro lado, a melhor configuração da M3 apresentou maior revocação, identificando uma quantidade maior de vagas ocupadas.
+
+Isso demonstra que a M3 trouxe uma abordagem mais completa de extração e classificação de características, mas os resultados experimentais não demonstraram superioridade geral em relação ao método da M2.
+
+A combinação estrutural + GLCM foi a alternativa mais promissora entre as configurações multivariadas testadas.
+
+---
+
+## 8. Arquitetura e Organização do Projeto
+
+O projeto foi organizado em módulos para separar as responsabilidades de leitura, delimitação, processamento, classificação, experimentação e interface.
+
+Entre os principais arquivos utilizados na M2 e M3 estão:
+
+| Arquivo | Responsabilidade |
+|---|---|
+| `src/estacionamento/leitor_imagens.py` | Leitura e validação das imagens |
+| `src/estacionamento/delimitador_vagas.py` | Gerenciamento das coordenadas e extração das ROIs |
+| `src/estacionamento/processamento.py` | Operações de processamento de imagens |
+| `src/estacionamento/pipeline.py` | Execução do pipeline de classificação |
+| `src/estacionamento/experimentos.py` | Experimentos e avaliação da abordagem da M2 |
+| `src/estacionamento/caracteristicas_m3.py` | Extração das características adicionais da M3 |
+| `src/estacionamento/classificador_m3.py` | Classificador baseado em centroides |
+| `src/estacionamento/experimentos_m3.py` | Avaliação LOIO do classificador M3 |
+| `src/estacionamento/experimentos_ablacao_m3.py` | Comparação das configurações por ablação |
+| `interface.py` | Interface gráfica do projeto |
+| `annotations/vagas.json` | Coordenadas das vagas |
+| `annotations/rotulos.csv` | Rótulos de referência |
+| `tests/` | Testes automatizados |
+
+Os resultados dos experimentos da M3 são armazenados em `data/experimentos/ablacao_m3/`, enquanto as execuções da M3 também possuem seus arquivos de resultados em `data/experimentos/m3_execucao/`.
+
+---
+
+## 9. Testes e Validação do Código
+
+O projeto utiliza `pytest` para verificar o funcionamento dos módulos e reduzir erros durante o desenvolvimento.
+
+Na M3, foram adicionados testes para a extração de características e para os experimentos de ablação.
+
+Entre as verificações implementadas estão:
+
+- Cálculo correto do erro médio de contagem por imagem.
+- Rejeição de listas vazias no cálculo da MAE.
+- Cálculo correto da matriz de confusão.
+- Rejeição de listas com quantidades diferentes de rótulos e previsões.
+- Rejeição de conjuntos de amostras vazios na avaliação LOIO.
+- Separação correta das imagens de treinamento e avaliação.
+
+Também foram adicionadas validações para impedir a execução de determinadas funções com entradas inválidas.
+
+Ao final da execução da suíte de testes, foram obtidos:
+
+**63 testes aprovados.**
+
+Resultado registrado:
+
+```text
+63 passed in 1.10s
+```
+
+Esse resultado indica que os testes automatizados existentes foram executados com sucesso no ambiente utilizado durante a validação do projeto.
+
+---
+
+## 10. Limitações e Trabalhos Futuros
+
+Apesar dos resultados obtidos, o projeto ainda apresenta limitações.
+
+A principal limitação está relacionada ao tamanho do conjunto de dados. Foram utilizadas apenas cinco imagens e trinta amostras, o que restringe a capacidade de avaliar o comportamento do sistema em diferentes estacionamentos, câmeras e condições ambientais.
+
+Outra limitação é a dependência das coordenadas previamente delimitadas. Caso a câmera seja movimentada, as regiões de interesse podem precisar de uma nova calibração.
+
+Os resultados da M3 também mostram que a inclusão de características adicionais não garante melhoria na classificação. A configuração completa apresentou resultado inferior à combinação estrutural + GLCM, demonstrando a necessidade de avaliar cuidadosamente a contribuição de cada atributo.
+
+Como possibilidades de continuidade, destacam-se:
+
+1. Ampliar o conjunto de imagens e amostras.
+2. Avaliar outras condições de iluminação e clima.
+3. Investigar novas combinações de características.
+4. Comparar o classificador por centroides com outros classificadores.
+5. Avaliar a solução em imagens de outras câmeras e estacionamentos.
+6. Investigar formas de recalibração das regiões de interesse quando houver movimentação da câmera.
+
+Essas possibilidades devem ser tratadas como trabalhos futuros, não como funcionalidades já implementadas.
+
+---
+
+## 11. Conclusão
+
+O projeto permitiu desenvolver e avaliar uma solução de Processamento Digital de Imagens para classificação de vagas de estacionamento previamente delimitadas.
+
+Na M2, foi implementado um pipeline baseado em processamento em escala de cinza, suavização Gaussiana, detecção de bordas Canny, operações morfológicas e extração de características. A densidade de bordas apresentou bons resultados e foi utilizada como base para a classificação por limiar.
+
+Na M3, o projeto foi ampliado com características de cor HSV e textura GLCM, além de um classificador baseado em centroides e experimentos de ablação. Essa etapa permitiu investigar diferentes combinações de atributos e comparar os resultados com o método desenvolvido anteriormente.
+
+Os experimentos mostraram que a configuração estrutural + GLCM foi a melhor alternativa entre as configurações da M3, alcançando 90% de acurácia e F1-Score de 0,8000. Apesar disso, o baseline da M2 apresentou o melhor resultado geral no protocolo LOIO, com 93,33% de acurácia e F1-Score de 0,8333.
+
+A M3 conseguiu aumentar a revocação na identificação de vagas ocupadas, mas também apresentou mais falsos positivos. Portanto, os resultados indicam que as características adicionais trouxeram informações relevantes, porém sua combinação ainda precisa ser aprimorada.
+
+De forma geral, o desenvolvimento das duas etapas permitiu compreender melhor a aplicação de técnicas de PDI na identificação de vagas, desde o pré-processamento das imagens até a extração de características, classificação e avaliação quantitativa.
+
+O projeto também reforçou a importância de utilizar protocolos experimentais adequados, testes automatizados e análise dos erros para avaliar a qualidade de uma solução computacional.
+
+---
+
+## 12. Contribuições Individuais dos Integrantes
+
+As contribuições abaixo preservam a divisão de atividades documentada na etapa M2. As atividades específicas da M3 devem ser complementadas de acordo com a participação efetiva de cada integrante.
+
+- **João Matheus de Oliveira Vieira:**
+  - Participação na arquitetura do pipeline de PDI.
+  - Desenvolvimento dos módulos de processamento, pipeline e delimitação das vagas.
+  - Implementação de operações de Canny, morfologia e componentes conexos.
+  - [Complementar com as atividades efetivamente realizadas na M3.]
+
+- **Maria Eduarda de Melo Honorato:**
+  - Desenvolvimento do protocolo experimental da M2.
+  - Participação nos experimentos comparativos e na análise dos resultados.
+  - Rotulagem das amostras e análise dos erros.
+  - [Complementar com as atividades efetivamente realizadas na M3.]
+
+- **Scheila Carolini da Silva Ceresa:**
+  - Desenvolvimento e manutenção da interface gráfica do projeto.
+  - Organização do repositório e documentação técnica.
+  - Configuração de dependências e apoio à reprodutibilidade.
+  - Participação na implementação, validação e documentação dos experimentos da M3.
+
+---
+
+## 13. Declaração de Uso de Inteligência Artificial Generativa
+
+Conforme preconizado nas normas da disciplina, declara-se com transparência o uso de ferramentas de IA generativa no projeto:
+
+| Ferramenta Utilizada | Finalidade Específica | Material Produzido ou Modificado | Forma de Validação Pelo Grupo |
+|---|---|---|---|
+| **Google Antigravity / Claude 3.5 Sonnet / Gemini** | Discussão de alternativas de PDI, auxílio na estruturação de testes unitários parametrizados e revisão de documentação Markdown. | Arquitetura dos arquivos de teste em `tests/`, formatação de tabelas Markdown e sugestões para a interface Tkinter. | Toda a lógica foi inspecionada, refatorada e validada em ambiente local através da execução bem-sucedida dos 63 testes com `pytest` e dos scripts CLI. |
+---
+
+## 14. Referências Bibliográficas
+
+1. CANNY, J. A computational approach to edge detection. **IEEE Transactions on Pattern Analysis and Machine Intelligence**, v. PAMI-8, n. 6, p. 679–698, 1986.
+
+2. DE ALMEIDA, P. R. L.; OLIVEIRA, L. S.; BRITTO JR., A. S.; SILVA JR., E. J.; KOERICH, A. L. PKLot – A robust dataset for parking lot classification. **Expert Systems with Applications**, v. 42, n. 11, p. 4937–4949, 2015.
+
+3. GONZALEZ, R. C.; WOODS, R. E. **Processamento Digital de Imagens**. 3. ed. São Paulo: Pearson Prentice Hall, 2010.
+
+4. OPENCV. **OpenCV: Open Source Computer Vision Library**. Disponível em: https://docs.opencv.org/.
+
+5. ZUIDERVELD, K. Contrast limited adaptive histogram equalization. In: HECKBERT, P. (Ed.). **Graphics Gems IV**. San Diego: Academic Press, 1994. p. 474–485.
+
+6. HARALICK, R. M.; SHANMUGAM, K.; DINSTEIN, I. Textural features for image classification. **IEEE Transactions on Systems, Man, and Cybernetics**, v. SMC-3, n. 6, p. 610–621, 1973.
