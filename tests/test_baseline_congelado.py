@@ -1,13 +1,8 @@
-"""
-Se vcs mudarem sem querer um parâmetro no código ou na interface, esse teste quebra. O professor nos orientou:
-N adicionar funcionalidades de interface que não contribuam para a avaliação.
-"""
-
 import json
 from dataclasses import asdict
 from pathlib import Path
 
-from estacionamento.pipeline import ATRIBUTOS
+from estacionamento.pipeline import ATRIBUTOS, limiar_baseline
 from estacionamento.processamento import Parametros
 
 CAMINHO = Path(__file__).resolve().parent.parent / "config" / "baseline_congelado.json"
@@ -26,7 +21,24 @@ def test_atributo_do_baseline_existe():
     assert carregar()["classificador"]["atributo"] in ATRIBUTOS
 
 
-def test_limiar_padrao_da_interface_igual_ao_baseline():
+def test_limiar_padrao_da_cli_igual_ao_baseline():
+    assert limiar_baseline() == carregar()["classificador"]["limiar_m2"]
+
+
+def test_interface_usa_exatamente_o_baseline():
     from interface import PADROES
-    limiar = float(PADROES["limiar"].replace(",", "."))
-    assert limiar == carregar()["classificador"]["limiar_m2"]
+
+    config = carregar()
+    parametros = config["parametros"]
+    classificador = config["classificador"]
+
+    assert PADROES["blur"] == parametros["blur"]
+    assert PADROES["canny_min"] == parametros["canny_min"]
+    assert PADROES["canny_max"] == parametros["canny_max"]
+    assert PADROES["kernel_fechamento"] == parametros["kernel_fechamento"]
+    assert PADROES["kernel_abertura"] == parametros["kernel_abertura"]
+    assert PADROES["area_minima"] == parametros["area_minima_componente"]
+    assert PADROES["clahe"] == parametros["usar_clahe"]
+    assert PADROES["sem_morfologia"] == (not parametros["usar_morfologia"])
+    assert PADROES["atributo"] == classificador["atributo"]
+    assert float(PADROES["limiar"].replace(",", ".")) == classificador["limiar_m2"]
