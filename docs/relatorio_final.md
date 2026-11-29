@@ -13,8 +13,7 @@
 
 **Vídeo de apresentação M1:** https://youtu.be/5l5vSYWoiJw  
 **Vídeo de demonstração M2:** https://youtu.be/Jp9i_GVVrVQ  
-**Vídeo de demonstração M3:** [Adicionar link do vídeo, quando disponível]
-
+**Vídeo de demonstração M3:** apresentação ao vivo em sala (atividade M3-B).
 ---
 
 ## 1. Introdução
@@ -501,6 +500,8 @@ python -m estacionamento.pipeline --input images/input --annotations annotations
 python -m estacionamento.experimentos --input images/input --annotations annotations/vagas.json --labels annotations/rotulos.csv --output data/experimentos
 python -m estacionamento.experimentos_m3 --input images/input --annotations annotations/vagas.json --labels annotations/rotulos.csv --output data/experimentos/m3_execucao
 python -m estacionamento.experimentos_ablacao_m3 --input images/input --annotations annotations/vagas.json --labels annotations/rotulos.csv --output data/experimentos/ablacao_m3
+python -m estacionamento.processar_vagas --input images/input --annotations annotations/vagas.json --output images/output
+
 ```
 
 | Resultado apresentado neste relatório | Arquivo gerado | Comando |
@@ -509,6 +510,7 @@ python -m estacionamento.experimentos_ablacao_m3 --input images/input --annotati
 | Experimentos E1 a E5, LOIO da M2 e Figura 5 | `data/experimentos/resultados_experimentos.md`, `dispersao_caracteristicas.png` | `experimentos` |
 | Avaliação LOIO da M3 | `data/experimentos/m3_execucao/metricas_comparacao.json` | `experimentos_m3` |
 | Ablação (seções 6.1 e 6.2) | `data/experimentos/ablacao_m3/metricas_ablacao.json` | `experimentos_ablacao_m3` |
+| Delimitação das ROIs (seção 11.1) | `images/output/*_delimitada.png` | `processar_vagas` |
 
 Os parâmetros de cada execução ficam registrados junto aos resultados (`parametros.json`, `configuracao_m3.json` e `configuracao_ablacao.json`), e os parâmetros da baseline vêm de `config/baseline_congelado.json`.
 

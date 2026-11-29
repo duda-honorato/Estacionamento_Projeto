@@ -58,6 +58,19 @@ Em centros urbanos, aeroportos, shopping centers e campi universitários, a busc
 
 O objetivo deste projeto é desenvolver e avaliar uma solução em **Python e OpenCV** capaz de classificar vagas individuais como **livres (0)** ou **ocupadas (1)** a partir de imagens capturadas por uma câmera fixa de monitoramento.
 
+**Entradas e saídas da solução:**
+
+| | Arquivo | Descrição |
+|---|---|---|
+| **Entrada** | `images/input/*.png` | Imagens da câmera fixa (PKLot/PUCPR, 1280 × 720 pixels) |
+| **Entrada** | `annotations/vagas.json` | Coordenadas das vagas (ROIs), delimitadas manualmente |
+| **Entrada (avaliação)** | `annotations/rotulos.csv` | Rótulos de referência (livre/ocupada); usado só para calcular as métricas |
+| **Saída** | `data/results/caracteristicas.csv` | Classe prevista (livre 0 / ocupada 1) e atributos de cada vaga |
+| **Saída** | `data/results/*_classificada.png` | Imagens com as vagas marcadas (verde = livre, vermelho = ocupada) |
+| **Saída** | `data/results/metricas.txt` e `data/experimentos/` | Matriz de confusão, métricas e resultados da M3/ablação |
+
+A lista completa das saídas está na [seção 12](#12-saídas-geradas-pelo-projeto).
+
 A solução utiliza técnicas clássicas de Processamento Digital de Imagens:
 
 - **Pré-processamento:** conversão para escala de cinza e suavização gaussiana.
@@ -423,6 +436,28 @@ pip install -r requirements.txt
 
 Todos os comandos desta seção devem ser executados a partir da **pasta raiz do repositório**, onde estão `README.md`, `pytest.ini` e `requirements.txt`.
 
+Como o pacote `estacionamento` fica dentro de `src/`, antes de executar os módulos com `python -m` é preciso adicionar essa pasta ao caminho do Python. O comando vale para o terminal aberto e deve ser repetido ao abrir um novo terminal:
+
+**Windows — PowerShell:**
+
+```powershell
+$env:PYTHONPATH = "src"
+```
+
+**Windows — Prompt de Comando:**
+
+```cmd
+set PYTHONPATH=src
+```
+
+**Linux / macOS:**
+
+```bash
+export PYTHONPATH=src
+```
+
+O `pytest` não precisa desse passo, pois o `pytest.ini` já inclui `src` no caminho.
+
 ### 11.1 Executar a interface gráfica
 
 ```bash
@@ -492,6 +527,30 @@ Exemplo de execução da ferramenta interativa de anotação:
 ```bash
 python -m estacionamento.anotar_vagas --input images/input/3.png --annotations annotations/vagas.json --output images/output --quantidade 6
 ```
+
+---
+
+## 12. Saídas Geradas pelo Projeto
+
+Os arquivos gerados dependem do módulo executado e do diretório informado em `--output`.
+
+### 12.1 Saídas do pipeline M2
+
+Em `data/results/`, o pipeline pode gerar:
+
+- `caracteristicas.csv`: atributos calculados por vaga, rótulo real e classe prevista.
+- `parametros.json`: parâmetros utilizados na execução.
+- Imagens classificadas: imagens de entrada anotadas com a classificação das vagas.
+- `intermediarias/`: imagens das etapas intermediárias do processamento.
+- `metricas.txt`: matriz de confusão e métricas da avaliação.
+
+### 12.2 Saídas dos experimentos M3
+
+Os experimentos M3 registram os dados utilizados na avaliação, as previsões e as métricas calculadas. O diretório exato depende do caminho passado ao argumento `--output`.
+
+### 12.3 Saídas da ablação M3
+
+Em `data/experimentos/ablacao_m3/`, são armazenados os resultados da comparação entre a baseline e as configurações M3. O arquivo `metricas_ablacao.json` reúne as métricas consolidadas utilizadas na tabela deste README.
 
 ---
 
