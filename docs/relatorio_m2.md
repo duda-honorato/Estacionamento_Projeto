@@ -187,9 +187,9 @@ Estacionamento_Projeto/
 ├── tests/
 │   ├── test_leitor_imagens.py     # 7 testes: carregamento, arquivos inexistentes e formatos
 │   ├── test_delimitador_vagas.py  # 9 testes: anotações JSON, recorte de ROIs e limites
-│   ├── test_processamento.py      # 13 testes: Canny, morfologia, componentes e atributos
+│   ├── test_processamento.py      # 12 testes: Canny, morfologia, componentes e atributos
 │   ├── test_pipeline.py           # 8 testes: argumentos, painéis e execução end-to-end
-│   └── test_experimentos_e_metricas.py # 9 testes: matriz de confusão, métricas e LOIO
+│   └── test_experimentos_e_metricas.py # 10 testes: matriz de confusão, métricas e LOIO
 ├── interface.py                   # Interface gráfica completa em Tkinter
 ├── pytest.ini                     # Configuração do Pytest (pythonpath = src .)
 ├── requirements.txt               # Dependências fixadas do projeto
