@@ -157,7 +157,7 @@ Na avaliação LOIO, o atributo apresentou 93,33% de acurácia e F1-Score de 0,8
 
 O principal erro identificado ocorreu na imagem `2.png`, na vaga `vaga_05`, ocupada por um veículo escuro. A densidade de bordas calculada foi 0,0226, abaixo do limiar de classificação, fazendo com que a vaga fosse identificada incorretamente como livre.
 
-Também foi analisada a imagem `4.png`, na qual uma vaga livre apresentava uma faixa de demarcação e parte de um veículo vizinho na borda. Nesse caso, o desvio padrão aumentou, mas a densidade de bordas permaneceu baixa, permitindo a classificação correta.
+Também foi analisada a imagem `4.png`, na qual a vaga livre `vaga_01` contém uma faixa diagonal de demarcação e, na borda direita, parte de um veículo branco estacionado fora das vagas avaliadas. Nesse caso, o desvio padrão aumentou (32,02), mas a densidade de bordas permaneceu baixa (0,0196), permitindo a classificação correta (ver Figura 4, na seção 6.5).
 
 Essas situações motivaram a investigação de características adicionais na M3, principalmente atributos de cor e textura.
 
