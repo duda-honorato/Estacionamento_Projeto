@@ -157,7 +157,7 @@ Na avaliação LOIO, o atributo apresentou 93,33% de acurácia e F1-Score de 0,8
 
 O principal erro identificado ocorreu na imagem `2.png`, na vaga `vaga_05`, ocupada por um veículo escuro. A densidade de bordas calculada foi 0,0226, abaixo do limiar de classificação, fazendo com que a vaga fosse identificada incorretamente como livre.
 
-Também foi analisada a imagem `4.png`, na qual uma vaga livre apresentava uma sombra diagonal. Nesse caso, o desvio padrão aumentou, mas a densidade de bordas permaneceu baixa, permitindo a classificação correta.
+Também foi analisada a imagem `4.png`, na qual uma vaga livre apresentava uma faixa de demarcação e parte de um veículo vizinho na borda. Nesse caso, o desvio padrão aumentou, mas a densidade de bordas permaneceu baixa, permitindo a classificação correta.
 
 Essas situações motivaram a investigação de características adicionais na M3, principalmente atributos de cor e textura.
 
@@ -344,6 +344,9 @@ A análise das previsões permitiu identificar alguns comportamentos importantes
 
 Esses resultados mostram que a M3 conseguiu corrigir alguns casos que apresentavam dificuldade para o baseline, mas também introduziu novos erros em vagas livres.
 
+### 6.5 Exemplos qualitativos de sucesso e falha
+
+As figuras abaixo foram geradas pelo `pipeline.py` com a baseline congelada (`config/baseline_congelado.json`) e estão versionadas em `data/results/`. Cada painel intermediário mostra, da esquerda para a direita: o recorte da vaga (`roi`), a conversão para cinza, as bordas do Canny, o resultado da morfologia e os componentes conexos válidos. A decisão da baseline usa apenas a etapa `bordas`.
 ---
 
 ## 7. Comparação entre M2 e M3
