@@ -425,7 +425,7 @@ Ao final da execução da suíte de testes, foram obtidos:
 Resultado registrado:
 
 ```text
-64 passed in 2.03s
+63 passed in 1.10s
 ```
 
 Esse resultado indica que os testes automatizados existentes foram executados com sucesso no ambiente utilizado durante a validação do projeto.
@@ -467,6 +467,8 @@ Os experimentos mostraram que a configuração estrutural + GLCM foi a melhor al
 
 A M3 conseguiu aumentar a revocação na identificação de vagas ocupadas, mas também apresentou mais falsos positivos. Portanto, os resultados indicam que as características adicionais trouxeram informações relevantes, porém sua combinação ainda precisa ser aprimorada.
 
+É importante registrar que o caso que motivou a M3 não foi resolvido. A vaga `vaga_05` da imagem `2.png`, ocupada por um veículo escuro sobre asfalto escuro, continuou classificada como livre em todas as configurações, inclusive na baseline. A vaga ocupada que a M3 passou a identificar foi a `vaga_05` da imagem `1.png`, que é o caso de margem estreita do limiar: sua densidade de bordas (0,0824) fica muito próxima do limiar calculado na rodada LOIO sem essa imagem (0,0831). Assim, o ganho de revocação da M3 veio de um caso limítrofe, e não do problema de baixo contraste entre veículo e pavimento, que permanece como a principal limitação do projeto.
+
 De forma geral, o desenvolvimento das duas etapas permitiu compreender melhor a aplicação de técnicas de PDI na identificação de vagas, desde o pré-processamento das imagens até a extração de características, classificação e avaliação quantitativa.
 
 O projeto também reforçou a importância de utilizar protocolos experimentais adequados, testes automatizados e análise dos erros para avaliar a qualidade de uma solução computacional.
@@ -481,13 +483,13 @@ As contribuições abaixo preservam a divisão de atividades documentada na etap
   - Participação na arquitetura do pipeline de PDI.
   - Desenvolvimento dos módulos de processamento, pipeline e delimitação das vagas.
   - Implementação de operações de Canny, morfologia e componentes conexos.
-  - Participação na validação.
+  - [Complementar com as atividades efetivamente realizadas na M3.]
 
 - **Maria Eduarda de Melo Honorato:**
   - Desenvolvimento do protocolo experimental da M2.
   - Participação nos experimentos comparativos e na análise dos resultados.
   - Rotulagem das amostras e análise dos erros.
-  - Participação na validação e documentação dos experimentos da M3.
+  - [Complementar com as atividades efetivamente realizadas na M3.]
 
 - **Scheila Carolini da Silva Ceresa:**
   - Desenvolvimento e manutenção da interface gráfica do projeto.
