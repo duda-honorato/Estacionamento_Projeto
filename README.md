@@ -595,7 +595,7 @@ Como continuidade, recomenda-se ampliar o conjunto de imagens, incluir condiçõ
 
 - **M1 — Apresentação da proposta:** [https://youtu.be/5l5vSYWoiJw](https://youtu.be/5l5vSYWoiJw)
 - **M2 — Demonstração da implementação e resultados:** [https://youtu.be/Jp9i_GVVrVQ](https://youtu.be/Jp9i_GVVrVQ)
-- **M3 — Apresentação final:** 
+- **M3 — Apresentação final:** [https://youtu.be/QTrZI7WKExQ](https://youtu.be/QTrZI7WKExQ).
 
 ---
 
