@@ -13,7 +13,8 @@
 
 **Vídeo de apresentação M1:** https://youtu.be/5l5vSYWoiJw  
 **Vídeo de demonstração M2:** https://youtu.be/Jp9i_GVVrVQ  
-**Vídeo de demonstração M3:** apresentação ao vivo em sala (atividade M3-B).
+**Vídeo de demonstração M3:** [https://youtu.be/QTrZI7WKExQ](https://youtu.be/QTrZI7WKExQ).
+
 ---
 
 ## 1. Introdução
